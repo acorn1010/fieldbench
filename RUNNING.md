@@ -75,7 +75,9 @@ A later change added the Linux clock after a short call measured zero on a coars
 
 ### Lock the design before collecting programs
 
-Edit [study.json](study.json) to identify your models and settings. Keep the task weights and author budget fixed for every model. Record your comparisons and decision rules before seeing scores. If you change the model list, update the study plan and the list of primary pairs in [report.py](report.py). Its two 97.5% intervals assume two primary comparisons. Use a different correction if you change that count.
+Edit [study.json](study.json) to identify your models and settings. Give each model a short tag of up to 32 lowercase letters, digits or hyphens. Start with a letter or digit. The names `starter`, `control` and `reference` are reserved.
+
+Keep the task weights and author budget fixed for every model. Record your comparisons and decision rules before seeing scores. If you change the model list, update the study plan and the list of primary pairs in [report.py](report.py). Its two 97.5% intervals assume two primary comparisons. Use a different correction if you change that count.
 
 ```sh
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1

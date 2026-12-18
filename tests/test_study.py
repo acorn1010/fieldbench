@@ -24,6 +24,11 @@ class Study(TestCase):
             data.save(self.root / f"{file}.json", [self.row])
         data.save(self.root / "public" / "mesh.json", tasks.public(self.task))
 
+    def test_benchmark_columns_cannot_be_model_tags(self):
+        for tag in ("starter", "control", "reference"):
+            with patch.object(protocol, "MODELS", {tag: {}}), self.assertRaisesRegex(ValueError, "reserved"):
+                protocol.tickets()
+
     def test_incomplete_or_tampered_submission(self):
         with self.assertRaises(RuntimeError):
             evaluate.sealed(create=True)

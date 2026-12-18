@@ -207,7 +207,10 @@ def pair_order(models):
         dict.fromkeys([m for m in ("astra", "opus55", "opus48", "sol") if m in models] + list(models))
     )
     pairs = [p for p in PAIRS if set(p) <= set(models)]
-    return pairs + [p for p in combinations(order, 2) if p not in pairs]
+    registered = {frozenset(p) for p in pairs}
+    if len(registered) != len(pairs) or any(len(p) != 2 for p in registered):
+        raise ValueError("Each primary comparison needs a unique pair of different models")
+    return pairs + [p for p in combinations(order, 2) if frozenset(p) not in registered]
 
 
 def opportunities(task, loads, model_tags, bounds):

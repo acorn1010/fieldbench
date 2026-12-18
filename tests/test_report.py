@@ -1,6 +1,7 @@
 """Check diagnostic comparisons separately from the registered score."""
 
 from unittest import TestCase
+from unittest.mock import patch
 
 from field.data import TASKS
 from report import (
@@ -86,6 +87,13 @@ class Diagnostics(TestCase):
         self.assertEqual(len(set(map(frozenset, pairs))), 6)
         self.assertEqual(len(pairs), 6)
         self.assertEqual(pairs[:2], [("astra", "sol"), ("opus55", "opus48")])
+
+    def test_reverse_primary_pair_is_not_compared_again(self):
+        with patch("report.PAIRS", (("b", "a"),)):
+            self.assertEqual(pair_order(["a", "b", "c"]), [("b", "a"), ("a", "c"), ("b", "c")])
+        for invalid in [(("a", "b"), ("b", "a")), (("a", "a"),)]:
+            with patch("report.PAIRS", invalid), self.assertRaises(ValueError):
+                pair_order(["a", "b"])
 
     def test_relaxed_limit_and_hindsight_are_distinct(self):
         load = {

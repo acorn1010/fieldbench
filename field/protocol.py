@@ -49,9 +49,10 @@ def tickets():
     require(
         models
         and all(
-            re.fullmatch("[a-z0-9][a-z0-9-]{0,31}", m) and m not in ("control", "starter") for m in models
+            re.fullmatch("[a-z0-9][a-z0-9-]{0,31}", m) and m not in ("control", "starter", "reference")
+            for m in models
         ),
-        "Use short alphanumeric model tags",
+        "Use short model tags. The names control, starter and reference are reserved.",
     )
     for b in range(BUILDS):
         order = list(TASKS)
