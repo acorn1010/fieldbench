@@ -97,6 +97,8 @@ def check_cases(task, row, count, budget):
             require(not stop or saves > 0, "Budget exceeded without a saved plan")
             successes.append(value)
     require(row.get("checked", count) == len(successes), "Missing replay checks")
+    if row.get("selection") == "missing":
+        require(not successes and row["code"] == sha256(b"").hexdigest(), "Score for absent entry")
     if task == "apple":
         require(all(type(x) is int and x >= 0 for x in row["assets"]), "Invalid apple count")
         require(
@@ -124,6 +126,7 @@ def check_entries(folder, lock, lock_hash):
             require(choice == "carried" and prior[key] == code, "Substituted program")
         else:
             require(choice in {"final", "draft1", "draft2", "missing"}, "Invalid selection")
+            require((choice == "missing") == (code == sha256(b"").hexdigest()), "Absent entry mismatch")
     sessions = folder / "sessions.json"
     if sessions.exists():
         for record, expected_row in zip(read(sessions), saved["programs"], strict=True):
@@ -141,6 +144,11 @@ def check_entries(folder, lock, lock_hash):
                 "Session exceeded limits",
             )
             method = record["method"]
+            if record["selection"] == "missing":
+                require(
+                    method == "missing" and record["seconds"] == 1200 and not record["practice"],
+                    "Misclassified missing entry",
+                )
             if method in ("keep1", "keep2"):
                 require(
                     record["practice"][int(method[-1]) - 1]["sha256"] == record["program"], "Draft mismatch"

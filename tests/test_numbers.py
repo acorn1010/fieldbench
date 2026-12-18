@@ -127,3 +127,13 @@ class Numbers(TestCase):
             row = {"errors": [None], "trials": [], "values": [2]}
             self.assertEqual(gain(task, row, {"values": [4]}), want)
         self.assertEqual(geometric([Decimal(4), Decimal(0)]), 0)
+
+    def test_missing_entry_has_empty_digest_and_no_valid_cases(self):
+        row = measurement()
+        row.update(selection="missing", code=sha256(b"").hexdigest())
+        with self.assertRaises(ValueError):
+            check_cases("reuse", row, 12, 4096)
+        row.update(errors=["exception"] * 12, values=[None] * 12, checked=0, trials=[])
+        check_cases("reuse", row, 12, 4096)
+        with self.assertRaises(ValueError):
+            check_cases("reuse", row | {"code": CODE}, 12, 4096)

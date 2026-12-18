@@ -69,8 +69,8 @@ def sensitivity(a, b, omitted):
 def task_stats(draw, tag, task):
     """Structure counts use the same source for both loads. Count each program once."""
     rows = draw["workloads"][task][0]["runs"][tag]
-    stats = [r["stats"] for r in rows]
-    if not all(stats):
+    stats = [r["stats"] for r in rows if r["selection"] != "missing"]
+    if not stats or not all(stats):
         return None
     return {key: median(r[key] for r in stats) for key in ("decisions", "nested_decisions", "max_depth")}
 
@@ -89,9 +89,22 @@ def summarize(draw, values, tag):
     """Keep execution quality visible even if a load scores zero."""
     workloads = [load["runs"][tag] for pair in draw["workloads"].values() for load in pair]
     rows = [row for builds in workloads for row in builds]
-    counts = Counter(error for r in rows for error in r["errors"] if error)
+    counts = Counter(
+        "author deadline (no submission)" if r["selection"] == "missing" else error
+        for r in rows
+        for error in r["errors"]
+        if error
+    )
+    absent = {
+        (task, b)
+        for task, loads in draw["workloads"].items()
+        for b, r in enumerate(loads[0]["runs"][tag])
+        if r["selection"] == "missing"
+    }
     return {
         "scores": scores.index(values),
+        "missing": sorted(absent),
+        "without_missing": subset_index(values, omit=absent),
         "tasks": {t: task_mean(v) for t, v in values.items()},
         "loads": {t: list(map(mean, zip(*v, strict=True))) for t, v in values.items()},
         "checks": sum(len(r["errors"]) for r in rows),

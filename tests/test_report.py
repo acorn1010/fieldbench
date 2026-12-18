@@ -9,7 +9,9 @@ from report import (
     repeatability,
     sensitivity,
     subset_index,
+    summarize,
     task_mean,
+    task_stats,
 )
 
 
@@ -77,3 +79,35 @@ class Diagnostics(TestCase):
         reward = opportunities("same", [load], ["a", "b"], [{**spec, "limits": [201, 201]}])
         self.assertAlmostEqual(reward["limit"], 2)
         self.assertAlmostEqual(reward["best_by_case"], 1)
+
+    def test_author_deadline_counts_zero_without_inventing_a_tiny_program(self):
+        stats = {"decisions": 12, "nested_decisions": 20, "max_depth": 3}
+        ok = {
+            "selection": "final",
+            "stats": stats,
+            "checked": 1,
+            "errors": [None],
+            "stops": [False],
+            "gain": 1,
+        }
+        missing = {
+            "selection": "missing",
+            "stats": dict.fromkeys(stats, 0),
+            "checked": 0,
+            "errors": ["exception"],
+            "stops": [False],
+            "gain": 0,
+        }
+        result = sample()
+        result["rail"][2] = [0, 0]
+        draw = {
+            "workloads": {t: [{"runs": {"m": [ok, ok, missing if t == "rail" else ok]}}] * 2 for t in TASKS}
+        }
+        row = summarize(draw, result, "m")
+        self.assertEqual(row["failed_loads"], 2)
+        self.assertEqual(row["failures"], {"author deadline (no submission)": 2})
+        self.assertAlmostEqual(row["scores"]["all"], (2 / 3) ** (1 / 12))
+        self.assertEqual(row["without_missing"], 1)
+        self.assertEqual(row["missing"], [("rail", 2)])
+        draw["workloads"]["rail"][0]["runs"]["m"][1] = {**ok, "stats": {**stats, "decisions": 16}}
+        self.assertEqual(task_stats(draw, "m", "rail")["decisions"], 14)
