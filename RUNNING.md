@@ -67,6 +67,8 @@ python setup_tools.py
 python -m unittest discover -s tests
 ```
 
+Two tests use a study’s calibration cases. They skip in a fresh clone. Run the suite again after `python -m field.prepare` to include the starter replay and both preset variants on every task.
+
 If you use uv, `uv pip install --python .venv/bin/python --no-deps -r requirements.txt` also works. The requirements list contains the packages that the generators use. The no-deps option skips unrelated packages for training and visualization. [setup_tools.py](setup_tools.py) and [arcade/setup.py](arcade/setup.py) check the downloaded archives against fixed SHA-256 hashes and build local tools. Keep `runs/` private.
 
 ### Select one timer
@@ -93,7 +95,7 @@ The preparation step writes the input files and starter results for each split. 
 
 ### Collect programs
 
-The benchmark does not open provider sessions or spend money. The operator supplies the authoring harness. With the four example labels a clean run needs 144 fresh sessions. Each row of `runs/field-2/tickets.json` is `[ticket, task, build, model]`. The same position in `prompts.json` holds the exact launch message. Give each fresh session only its own message and the provider settings for its model. Never send the ticket table, other programs or hidden cases.
+The benchmark does not open provider sessions or spend money. The operator supplies the authoring harness. The model IDs in this study are the labels the providers returned during collection. Availability can differ by account. With the four example labels a clean run needs 144 fresh sessions. Each row of `runs/field-2/tickets.json` is `[ticket, task, build, model]`. The same position in `prompts.json` holds the exact launch message. Give each fresh session only its own message and the provider settings for its model. Never send the ticket table, other programs or hidden cases.
 
 The default command is for cooperative local use. To give authors a different launcher, pass `--command 'your-launcher'` to `freeze`. Its interface must accept a ticket and one verb. Forward standard input unchanged. The following commands illustrate one session. Replace `TOKEN` with that session's ticket.
 
