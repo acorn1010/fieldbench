@@ -102,6 +102,21 @@ class Numbers(TestCase):
             with self.assertRaises(ValueError):
                 check_cases("apple", row | changes, 2, 4096)
 
+    def test_valid_railway_plan_can_spend_everything(self):
+        row = {
+            "values": [0],
+            "errors": [None],
+            "checked": 1,
+            "assets": [],
+            "plan_hash": REF,
+            "stops": [False],
+            "saves": [0],
+            "work": [4],
+            "trials": [],
+        }
+        check_cases("rail", row, 1, 4096)
+        self.assertEqual(gain("rail", row, {"values": [20000]}), 0)
+
     def test_native_direction_and_offsets(self):
         for task, want in [
             ("route", Decimal(2)),

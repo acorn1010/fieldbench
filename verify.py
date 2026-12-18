@@ -93,7 +93,7 @@ def check_cases(task, row, count, budget):
         if error is not None:
             require(isinstance(error, str) and error and value is None, "A failure has a score")
         else:
-            require(type(value) is int and value >= int(task not in ("same", "apple")), "Invalid score")
+            require(type(value) is int and value >= int(task not in AREAS["games"]), "Invalid score")
             require(not stop or saves > 0, "Budget exceeded without a saved plan")
             successes.append(value)
     require(row.get("checked", count) == len(successes), "Missing replay checks")

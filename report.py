@@ -1,0 +1,259 @@
+"""Summarize a FieldBench export. Run after verify.py succeeds.
+
+Primary decisions use the two registered comparisons. All other contrasts,
+including exclusions and the repeat, diagnose stability on these tasks.
+"""
+
+import argparse
+from collections import Counter
+from itertools import combinations
+from math import isclose
+from pathlib import Path
+from statistics import mean, median
+
+from field import scores
+from field.data import AREAS, NAMES, TASKS, compact, read
+from field.export import matrix
+from field.runner import geometric
+from verify import verify
+
+PAIRS = (("astra", "sol"), ("opus55", "opus48"))
+REPLACEMENTS = ("mesh", "backbone")
+
+
+def ratio(a, b):
+    return a / b if b else None
+
+
+def task_mean(rows):
+    """A task gets equal weight for both workloads, including any failed attempts."""
+    return geometric(mean(load) for load in zip(*rows, strict=True))
+
+
+def subset_index(values, skip=(), omit=()):
+    """Renormalize within each area so dropping one task does not drop the area's weight."""
+    areas = []
+    for tasks in AREAS.values():
+        task_means = []
+        for task in tasks:
+            if task in skip:
+                continue
+            rows = [row for b, row in enumerate(values[task]) if (task, b) not in omit]
+            if rows:
+                task_means.append(task_mean(rows))
+        if task_means:
+            areas.append(geometric(task_means))
+    return geometric(areas) if areas else None
+
+
+def sensitivity(a, b, omitted):
+    """When one submission went outside the command list, remove its paired build too."""
+
+    def result(skip=(), omit=()):
+        left, right = (subset_index(m, skip, omit) for m in (a, b))
+        return ratio(left, right) if left is not None and right is not None else None
+
+    return {
+        "omit_task": {task: result([task]) for task in TASKS},
+        "omit_area": {k: result(v) for k, v in AREAS.items()},
+        "ten_retained": result(REPLACEMENTS),
+        "two_new": result(set(TASKS) - set(REPLACEMENTS)),
+        "clean": result(omit=omitted),
+        "omitted_builds": sorted(omitted),
+        "omitted_tasks": [t for t in TASKS if all((t, k) in omitted for k in range(3))],
+        "only_build": [result(omit={(t, b) for t in TASKS for b in range(3) if b != i}) for i in range(3)],
+    }
+
+
+def task_stats(draw, tag, task):
+    """Structure counts use the same source for both loads. Count each program once."""
+    rows = draw["workloads"][task][0]["runs"][tag]
+    stats = [r["stats"] for r in rows]
+    if not all(stats):
+        return None
+    return {key: median(r[key] for r in stats) for key in ("decisions", "nested_decisions", "max_depth")}
+
+
+def close_tasks(draw, first, second, left, right):
+    """Report two separate measures for comparable task scores. No length penalty."""
+    rows = {}
+    for t in TASKS:
+        x, y = left[t], right[t]
+        if min(x, y) > 0 and max(x, y) <= min(x, y) * scores.MARGIN:
+            rows[t] = {tag: task_stats(draw, tag, t) for tag in (first, second)}
+    return rows
+
+
+def summarize(draw, values, tag):
+    """Keep execution quality visible even if a load scores zero."""
+    workloads = [load["runs"][tag] for pair in draw["workloads"].values() for load in pair]
+    rows = [row for builds in workloads for row in builds]
+    counts = Counter(error for r in rows for error in r["errors"] if error)
+    return {
+        "scores": scores.index(values),
+        "tasks": {t: task_mean(v) for t, v in values.items()},
+        "loads": {t: list(map(mean, zip(*v, strict=True))) for t, v in values.items()},
+        "checks": sum(len(r["errors"]) for r in rows),
+        "accepted": sum(r["checked"] for r in rows),
+        "failures": dict(counts),
+        "exhausted": sum(sum(r["stops"]) for r in rows),
+        "saved_on_stop": sum(
+            stopped and not error
+            for r in rows
+            for stopped, error in zip(r["stops"], r["errors"], strict=True)
+        ),
+        "load_attempts": len(rows),
+        "failed_loads": sum(any(r["errors"]) for r in rows),
+        "beat_starter": sum(r["gain"] > 1 for r in rows),
+        "builds": [
+            scores.index({t: [v[b]] for t, v in values.items()})["all"] for b in range(len(values[TASKS[0]]))
+        ],
+    }
+
+
+def native(task, load):
+    """Report raw objective medians over valid answers and timing medians in native units."""
+    result = {}
+    for name, rows in {"reference": [load["reference"]], **load["runs"]}.items():
+        if task in AREAS["speed"]:
+            if name == "reference":
+                continue
+            trials = [pair for row in rows for pair in row["trials"]]
+            result[name] = {
+                "pairs": len(trials),
+                "median_totals": [median(x) for x in zip(*trials, strict=True)],
+            }
+        else:
+            valid = [v for r in rows for v in r["values"] if v is not None]
+            data = {"valid": len(valid), "median": median(valid) if valid else None}
+            if task == "apple":
+                raw = [v for r in rows for v in r["assets"]]
+                data["median_assets"] = median(raw) if raw else None
+            result[name] = data
+    return result
+
+
+def pair_summary(draw, values, summary, first, second, flags):
+    a, b = values[first], values[second]
+    left, right = (summary[m]["tasks"] for m in [first, second])
+    removed = flags[first] | flags[second]
+    result = {
+        "first": first,
+        "second": second,
+        "ordinary": scores.compare(a, b),
+        "sensitivity": sensitivity(a, b, removed),
+        "close": close_tasks(draw, first, second, left, right),
+        "task_ratios": {t: ratio(left[t], right[t]) for t in TASKS},
+        "first_wins": [t for t in TASKS if left[t] > right[t]],
+        "second_wins": [t for t in TASKS if right[t] > left[t]],
+    }
+    if (first, second) in PAIRS:
+        result["screen"] = scores.compare(a, b, confidence=0.975)["all"]
+    return result
+
+
+def pair_order(models):
+    """Put the registered comparisons first. Use a fixed direction for each descriptive pair."""
+    order = list(
+        dict.fromkeys([m for m in ("astra", "opus55", "opus48", "sol") if m in models] + list(models))
+    )
+    pairs = [p for p in PAIRS if set(p) <= set(models)]
+    return pairs + [p for p in combinations(order, 2) if p not in pairs]
+
+
+def analyze_draw(draw, models, flags, checked):
+    values = {m: matrix(draw, m) for m in [*models, "control"]}
+    summary = {m: summarize(draw, x, m) for m, x in values.items()}
+    for tag, row in summary.items():
+        for name, value in row["scores"].items():
+            if not isclose(value, float(checked[tag][name]), rel_tol=1e-12):
+                raise ValueError(f"Different result for {tag} in {name}")
+    timer = [row["runs"]["starter"][0]["gain"] for task in AREAS["speed"] for row in draw["workloads"][task]]
+    return {
+        "index": summary,
+        "comparisons": [pair_summary(draw, values, summary, a, b, flags) for a, b in pair_order(models)],
+        "timer_check": timer,
+        "native": {task: [native(task, row) for row in loads] for task, loads in draw["workloads"].items()},
+    }
+
+
+def repeatability(results, models):
+    """Report strict reversals separately from ties. Task order compares all three builds."""
+    primary, repeat = (results[split]["index"] for split in ("primary", "repeat"))
+    checks = []
+    for first, second in pair_order(models):
+        changes = []
+        ties = []
+        for task in TASKS:
+            p, r = (draw[first]["tasks"][task] - draw[second]["tasks"][task] for draw in (primary, repeat))
+            if p * r < 0:
+                changes.append(task)
+            if p == 0 or r == 0:
+                ties.append(task)
+        checks.append({"first": first, "second": second, "reversals": changes, "ties_in_either": ties})
+    return checks
+
+
+def author_summary(sessions):
+    """Elapsed time includes any wait for practice feedback and excludes initial setup."""
+    return {
+        "count": len(sessions),
+        "carried": sum(s["selection"] == "carried" for s in sessions),
+        "methods": dict(Counter(s["method"] for s in sessions)),
+        "practice_tests": sum(len(s["practice"]) for s in sessions),
+        "median_seconds": median(s["seconds"] for s in sessions),
+        "median_feedback_seconds": median(s["practice_seconds"] for s in sessions),
+        "extra_sessions": sum(bool(s["extras"]) for s in sessions),
+    }
+
+
+def analyze(folder):
+    checked = verify(folder)
+    models = read(folder / "study-lock.json")["models"]
+    sessions_file = folder / "sessions.json"
+    sessions = read(sessions_file) if sessions_file.exists() else []
+    flags = {
+        tag: {(s["task"], s["build"]) for s in sessions if s["model"] == tag and s["extras"]}
+        for tag in models
+    }
+    results = {
+        s: analyze_draw(read(folder / (s + ".json")), models, flags, table) for s, table in checked.items()
+    }
+    results["repeatability"] = repeatability(results, models)
+    if sessions:
+        results["authors"] = {m: author_summary([s for s in sessions if s["model"] == m]) for m in models}
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, nargs="?", default=Path("results"))
+    parser.add_argument("--json", action="store_true", help="print every comparison and sensitivity check")
+    args = parser.parse_args()
+    result = analyze(args.directory)
+    if args.json:
+        print(compact(result))
+        return
+    for split in ("primary", "repeat"):
+        data = result[split]
+        print(f"\n{split:<25}" + "".join(f"{tag:>11}" for tag in data["index"]))
+        for t in TASKS:
+            print(f"{NAMES[t][0]:<25}" + "".join(f"{v['tasks'][t]:10.3f}x" for v in data["index"].values()))
+        print(f"{'Overall':<25}" + "".join(f"{v['scores']['all']:10.3f}x" for v in data["index"].values()))
+        for pair in data["comparisons"]:
+            view = pair.get("screen", pair["ordinary"]["all"])
+            level = "97.5%" if "screen" in pair else "95%"
+            low, high = view["interval"]
+            point = "undefined" if view["ratio"] is None else f"{view['ratio']:.4f}"
+            bounds = f"{low:.4f}" if low is not None else "unbounded"
+            bounds += f" to {high:.4f}" if high is not None else " to infinity"
+            print(
+                f"{pair['first']} / {pair['second']}   {point}   {level} interval {bounds}   {view['verdict']}"
+            )
+    print("\nReversals across the two draws")
+    for row in result["repeatability"]:
+        print(row["first"], "/", row["second"], ", ".join(row["reversals"]) or "none")
+
+
+if __name__ == "__main__":
+    main()
