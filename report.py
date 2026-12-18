@@ -333,6 +333,36 @@ def single_attempt(primary, repeat, order=TASKS):
     }
 
 
+def variation(primary, repeat, order=TASKS):
+    """Compare changes from new inputs with changes from new programs.
+
+    Each task and workload contributes three comparisons to each side.
+    Comparisons share attempts. They describe this sample only.
+    """
+    programs, cases = [], []
+    for task in order:
+        rows = primary[task], repeat[task]
+        if any(len(draw) != 3 or any(len(r) != 2 for r in draw) for draw in rows):
+            raise ValueError("Expected three attempts per workload in each set")
+        for load in (0, 1):
+            a, b = ([r[load] for r in draw] for draw in rows)
+            programs.extend(combinations(a, 2))
+            cases.extend(zip(a, b, strict=True))
+
+    def describe(pairs):
+        gains = [max(a, b) / min(a, b) for a, b in pairs if min(a, b) > 0]
+        return {
+            "count": len(pairs),
+            "one_zero": sum((a == 0) != (b == 0) for a, b in pairs),
+            "both_zero": sum(a == b == 0 for a, b in pairs),
+            "positive": len(gains),
+            "median_factor": median(gains) if gains else None,
+            "within_margin": sum(x <= scores.MARGIN for x in gains),
+        }
+
+    return {"different_programs": describe(programs), "different_inputs": describe(cases)}
+
+
 def author_summary(sessions):
     """Elapsed time includes any wait for practice feedback and excludes initial setup."""
     return {
@@ -361,6 +391,9 @@ def analyze(folder):
     results = {s: analyze_draw(draws[s], models, flags, table, limits) for s, table in checked.items()}
     results["single_attempt"] = {
         m: single_attempt(matrix(draws["primary"], m), matrix(draws["repeat"], m)) for m in models
+    }
+    results["variation"] = {
+        m: variation(matrix(draws["primary"], m), matrix(draws["repeat"], m)) for m in models
     }
     results["repeatability"] = repeatability(results, models)
     if sessions:

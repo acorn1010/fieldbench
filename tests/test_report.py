@@ -16,6 +16,7 @@ from report import (
     summarize,
     task_mean,
     task_stats,
+    variation,
 )
 
 
@@ -34,6 +35,24 @@ class Diagnostics(TestCase):
         self.assertLess(result["omit_area"]["games"], 1)
         self.assertEqual(result["omit_area"]["speed"], 1)
         self.assertAlmostEqual(task_mean(a["reuse"]), 2 / 3)
+
+    def test_workload_variation_compares_different_authors_and_matched_inputs(self):
+        a = {"one": [[1, 0], [2, 0], [4, 3]]}
+        b = {"one": [[1, 0], [2, 2], [4, 3]]}
+        summary = variation(a, b, order=["one"])
+        programs, cases = summary["different_programs"], summary["different_inputs"]
+        self.assertEqual(programs["count"], 6)
+        self.assertEqual(programs["median_factor"], 2)
+        self.assertEqual(programs["one_zero"], 2)
+        self.assertEqual(programs["both_zero"], 1)
+        self.assertEqual(programs["within_margin"], 0)
+        self.assertEqual(cases["count"], 6)
+        self.assertEqual(cases["positive"], 4)
+        self.assertEqual(cases["within_margin"], 4)
+        self.assertEqual(cases["one_zero"], 1)
+        self.assertEqual(cases["both_zero"], 1)
+        with self.assertRaises(ValueError):
+            variation({"one": a["one"][:-1]}, b, order=["one"])
 
     def test_areas_keep_their_weight_when_a_problem_is_removed(self):
         a = sample()
