@@ -3,7 +3,14 @@
 from unittest import TestCase
 
 from field.data import TASKS
-from report import pair_order, repeatability, sensitivity, subset_index, task_mean
+from report import (
+    opportunities,
+    pair_order,
+    repeatability,
+    sensitivity,
+    subset_index,
+    task_mean,
+)
 
 
 def sample():
@@ -48,3 +55,25 @@ class Diagnostics(TestCase):
         self.assertEqual(len(set(map(frozenset, pairs))), 6)
         self.assertEqual(len(pairs), 6)
         self.assertEqual(pairs[:2], [("astra", "sol"), ("opus55", "opus48")])
+
+    def test_relaxed_limit_and_hindsight_are_distinct(self):
+        load = {
+            "reference": {"input": "abc", "values": [100, 100]},
+            "runs": {
+                "a": [{"values": [50, None], "gain": 0}, {"values": [100, 50], "gain": 2**0.5}],
+                "b": [{"values": [80, 80], "gain": 1.25}],
+            },
+        }
+        spec = {"input": "abc", "limits": [25, 25]}
+        result = opportunities("mesh", [load, load], ["a", "b"], [spec, spec])
+        self.assertAlmostEqual(result["best_model"], 1.25)
+        self.assertAlmostEqual(result["best_program"], 2**0.5)
+        self.assertAlmostEqual(result["best_by_case"], 2)
+        self.assertAlmostEqual(result["limit"], 4)
+        with self.assertRaises(ValueError):
+            opportunities("mesh", [load], ["a", "b"], [{**spec, "input": "other"}])
+        with self.assertRaises(ValueError):
+            opportunities("mesh", [load], ["a", "b"], [{**spec, "limits": [80, 80]}])
+        reward = opportunities("same", [load], ["a", "b"], [{**spec, "limits": [201, 201]}])
+        self.assertAlmostEqual(reward["limit"], 2)
+        self.assertAlmostEqual(reward["best_by_case"], 1)

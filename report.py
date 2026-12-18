@@ -15,6 +15,7 @@ from field import scores
 from field.data import AREAS, NAMES, TASKS, compact, read
 from field.export import matrix
 from field.runner import geometric
+from field.runner import ratio as case_gain
 from verify import verify
 
 PAIRS = (("astra", "sol"), ("opus55", "opus48"))
@@ -161,7 +162,44 @@ def pair_order(models):
     return pairs + [p for p in combinations(order, 2) if p not in pairs]
 
 
-def analyze_draw(draw, models, flags, checked):
+def opportunities(task, loads, model_tags, bounds):
+    """Keep three questions separate. Who led, which plans existed, and what is impossible?"""
+    per_load = []
+    for load, spec in zip(loads, bounds, strict=True):
+        base = load["reference"]
+        if spec["input"] != base["input"]:
+            raise ValueError(f"Limits refer to a different input for {task}")
+        candidates = [base] + [entry for entries in load["runs"].values() for entry in entries]
+        best, ceilings = [], []
+        for i, (value, bound) in enumerate(zip(base["values"], spec["limits"], strict=True)):
+            if type(bound) is not int or bound <= 0:
+                raise ValueError(f"Invalid relaxed limit for {task}")
+            observed = [row["values"][i] for row in candidates if row["values"][i] is not None]
+            reward = task in AREAS["games"]
+            best_value = max(observed) if reward else min(observed)
+            violated = best_value > bound if reward else best_value < bound
+            if violated:
+                raise ValueError(f"A measured plan beats the claimed limit for {task}")
+            best.append(case_gain(task, value, best_value))
+            ceilings.append(case_gain(task, value, bound))
+        per_load.append({"best_by_case": geometric(best), "limit": geometric(ceilings)})
+
+    # A single fixed program has to face both loads. Include attempts with a zero.
+    individuals = []
+    for m in model_tags:
+        for rows in zip(*(load["runs"][m] for load in loads), strict=True):
+            individuals.append(geometric(row["gain"] for row in rows))
+    means = [geometric(mean(r["gain"] for r in load["runs"][m]) for load in loads) for m in model_tags]
+    return {
+        "best_model": max(means),
+        "best_program": max(individuals),
+        "best_by_case": geometric(row["best_by_case"] for row in per_load),
+        "limit": geometric(row["limit"] for row in per_load),
+        "loads": per_load,
+    }
+
+
+def analyze_draw(draw, models, flags, checked, limits=None):
     values = {m: matrix(draw, m) for m in [*models, "control"]}
     summary = {m: summarize(draw, x, m) for m, x in values.items()}
     for tag, row in summary.items():
@@ -169,7 +207,17 @@ def analyze_draw(draw, models, flags, checked):
             if not isclose(value, float(checked[tag][name]), rel_tol=1e-12):
                 raise ValueError(f"Different result for {tag} in {name}")
     timer = [row["runs"]["starter"][0]["gain"] for task in AREAS["speed"] for row in draw["workloads"][task]]
+    bounds = {}
+    if limits is not None:
+        if limits["lock"] != draw["lock"]:
+            raise ValueError("Limits refer to a different study")
+        part = limits[draw["split"]]
+        if set(part) != set(TASKS) - set(AREAS["speed"]):
+            raise ValueError("Missing or extra limits")
+        for task, loads in part.items():
+            bounds[task] = opportunities(task, draw["workloads"][task], models, loads)
     return {
+        "opportunities": bounds,
         "index": summary,
         "comparisons": [pair_summary(draw, values, summary, a, b, flags) for a, b in pair_order(models)],
         "timer_check": timer,
@@ -216,8 +264,11 @@ def analyze(folder):
         tag: {(s["task"], s["build"]) for s in sessions if s["model"] == tag and s["extras"]}
         for tag in models
     }
+    bound_file = folder / "limits.json"
+    limits = read(bound_file) if bound_file.exists() else None
     results = {
-        s: analyze_draw(read(folder / (s + ".json")), models, flags, table) for s, table in checked.items()
+        s: analyze_draw(read(folder / (s + ".json")), models, flags, table, limits)
+        for s, table in checked.items()
     }
     results["repeatability"] = repeatability(results, models)
     if sessions:
