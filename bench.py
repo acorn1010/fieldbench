@@ -61,7 +61,7 @@ def main():
                 print(f"{area:10} {task:10} {title:22} {a} / {b}")
         return 0
     if args.action == "brief":
-        prefix = tasks.public(args.task).split(" Practice uses two separate inputs", 1)[0]
+        prefix = tasks.public(args.task, runner.meter()).split(" Practice uses two separate inputs", 1)[0]
         print(
             prefix
             + "\n\nPublic demo only. Use python bench.py run "

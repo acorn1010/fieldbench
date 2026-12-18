@@ -1,5 +1,5 @@
-/** Evaluate a single program on sealed inputs. Only the host checks answers and reads thread cycles. */
-import { readFileSync } from "node:fs"
+/** Evaluate a single program on sealed inputs. Only the host checks answers and reads the timer. */
+import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { pathToFileURL } from "node:url"
 import { isDeepStrictEqual } from "node:util"
@@ -9,7 +9,12 @@ import { structure } from "./structure.mjs"
 
 const engine = await getQuickJS()
 const windows = process.platform === "win32"
-const counter = windows ? createRequire(import.meta.url)("../runs/tools/cycles/cycles.node") : null
+const require = createRequire(import.meta.url)
+const counter = windows ? require("../runs/tools/cycles/cycles.node") : null
+const clock = !windows && existsSync(new URL("../runs/tools/thread.node", import.meta.url))
+  ? require("../runs/tools/thread.node")
+  : null
+const meter = windows ? "cycles" : clock ? "thread-ns" : "elapsed-ns"
 const watchdogMs = 15000
 const maxOutput = 262144
 const maxSaves = 8
@@ -19,8 +24,7 @@ function now() {
   if (windows) {
     return counter.cycles()
   }
-  const usage = process.threadCpuUsage()
-  return usage.user + usage.system
+  return clock ? clock.nanoseconds() : Number(process.hrtime.bigint())
 }
 
 function parse(value) {
@@ -183,7 +187,7 @@ export function run({ code, cases, answers, budget, speed = false, starter, roun
       }
     }
   }
-  return { results, trials, stats, meter: windows ? "cycles" : "thread-us", version: process.version }
+  return { results, trials, stats, meter, version: process.version }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

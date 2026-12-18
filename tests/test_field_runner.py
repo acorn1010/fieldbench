@@ -4,6 +4,7 @@ from math import isclose
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from field import data, runner, tasks
 
@@ -17,6 +18,26 @@ class Grade(TestCase):
             self.assertIn(str(tasks.BUDGET[task]), prompt)
             self.assertIn("function solve(", prompt)
             self.assertEqual("submit(plan)" in prompt, task not in data.AREAS["speed"])
+
+    def test_brief_uses_the_timer_selected_for_a_study(self):
+        for timer, text, unit in (
+            ("cycles", "thread cycles", "cycle"),
+            ("thread-ns", "thread CPU time in nanoseconds", "CPU time"),
+            ("elapsed-ns", "elapsed time in nanoseconds", "elapsed time"),
+        ):
+            with self.subTest(timer=timer):
+                prompt = tasks.public("paths", timer)
+                self.assertIn(f"Minimize measured {text}", prompt)
+                self.assertIn(f"paired {unit} ratios", prompt)
+
+    def test_restricted_processor_choice_matches_the_record(self):
+        with patch.object(runner, "meter", return_value="thread-ns"):
+            with patch("os.sched_getaffinity", return_value={9, 4, 5}):
+                self.assertEqual(runner.processor(), 4)
+            with patch("os.sched_getaffinity", return_value={0, 1, 2}):
+                self.assertEqual(runner.processor(), 2)
+        with patch.object(runner, "meter", return_value="cycles"):
+            self.assertEqual(runner.processor(), tasks.PROCESSOR)
 
     def test_a_failure_zeroes_one_entire_condition(self):
         levels = [[[[0, 0, 0], [3, 4, 1]], 2, 5, 0], [[[0, 0, 0], [2, 0, 1], [1, 1, 1]], 2, 5, 0]]

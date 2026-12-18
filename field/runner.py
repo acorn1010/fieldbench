@@ -1,8 +1,7 @@
 """Grade a frozen program. Exact answers and native rewards never enter the guest.
 
-The Linux guest does untimed simulation. Windows runs the identical Javascript
-for all cycle measurements, pinned to a single performance core. A timer or
-process failure stops grading, so host problems never silently count as losses.
+The same JavaScript runs on Linux and Windows. The clock selected at setup
+determines which host measures speed. Host errors stop grading.
 """
 
 import json
@@ -33,20 +32,28 @@ def geometric(values):
 
 def meter():
     """Keep WSL measurements and local Linux studies in separate timing profiles."""
-    return "cycles" if Path("runs/tools/cycles/cycles.node").is_file() and which("node.exe") else "thread-us"
+    if Path("runs/tools/cycles/cycles.node").is_file() and which("node.exe"):
+        return "cycles"
+    return "thread-ns" if Path("runs/tools/thread.node").is_file() else "elapsed-ns"
+
+
+def processor():
+    """Record the actual logical processor even when Linux restricts the allowed CPU set."""
+    if meter() == "cycles":
+        return tasks.PROCESSOR
+
+    from os import sched_getaffinity
+
+    allowed = sched_getaffinity(0)
+    return tasks.PROCESSOR if tasks.PROCESSOR in allowed else min(allowed)
 
 
 def run_guest(job):
     """Retain one plan per case. The grader can replay each without any model calls."""
     program = "node.exe" if job["speed"] and meter() == "cycles" else "node"
     command = [program, "jscheck/field.mjs"]
-    if job["speed"] and meter() == "thread-us":
-        # Choose one allowed logical CPU even inside a container with a restricted CPU set.
-        from os import sched_getaffinity
-
-        cpus = sorted(sched_getaffinity(0))
-        cpu = job["processor"] if job["processor"] in cpus else cpus[0]
-        command = ["taskset", "--cpu-list", str(cpu), *command]
+    if job["speed"] and meter() != "cycles":
+        command = ["taskset", "--cpu-list", str(job["processor"]), *command]
     proc = run(
         command,
         check=False,
@@ -80,7 +87,7 @@ def grade(task, code, levels, ref=None, rounds=0, offset=0, limit=None):
         "starter": tasks.starter(task),
         "budget": limit or tasks.BUDGET[task],
         "rounds": rounds if speed else 0,
-        "processor": tasks.PROCESSOR,
+        "processor": processor() if speed else None,
         "offset": offset,
     }
     raw = run_guest(job)
@@ -114,7 +121,7 @@ def grade(task, code, levels, ref=None, rounds=0, offset=0, limit=None):
                 raise RuntimeError("Missing timing trial")
             gain = median(a / b for a, b in raw["trials"])
         elif speed:
-            raise ValueError("Missing paired cycles")
+            raise ValueError("Missing paired timings")
         else:
             gain = geometric(ratio(task, b, s) for b, s in zip(ref["values"], values, strict=True))
     return {

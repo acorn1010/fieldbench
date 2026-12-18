@@ -119,6 +119,8 @@ def sources():
     require((data.SOURCE / "arcade/java/SameReplay.class") in pins, "Missing referee")
     if runner.meter() == "cycles":
         pins.append(Path("runs/tools/cycles/cycles.node"))
+    elif runner.meter() == "thread-ns":
+        pins.append(Path("runs/tools/thread.node"))
     return {str(p): fingerprint(p) for p in sorted(files + pins)}
 
 
@@ -134,7 +136,7 @@ def inputs():
     seen = set()
     result = {}
     for t in TASKS:
-        text = tasks.public(t)
+        text = tasks.public(t, runner.meter())
         require(text == read(ROOT / "public" / (t + ".json")), "Changed brief")
         cal = read(ROOT / "calibration" / (t + ".json"))
         require(cal["mode"] == controls.pick(cal["gains"]), "Unexpected control")
@@ -199,7 +201,7 @@ def contents():
         "files": sources(),
         "meter": runner.meter(),
         "timing_pairs": tasks.REPEATS,
-        "processor": tasks.PROCESSOR,
+        "processor": runner.processor(),
         "node": {exe: check_output([exe, "--version"], text=True).strip() for exe in tools},
         "packages": {p: version(p) for p in ("networkx", "numpy", "scipy", "job-shop-lib", "wfcommons")},
     }
@@ -215,7 +217,7 @@ def freeze(command):
     for t in TASKS:
         file = ROOT / "public" / (t + ".json")
         if not file.exists():
-            save(file, tasks.public(t))
+            save(file, tasks.public(t, runner.meter()))
     if not (ROOT / "order.json").exists():
         order = tickets()
         prior = imported()

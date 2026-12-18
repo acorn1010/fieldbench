@@ -53,11 +53,16 @@ Maximize round(100000*log2(max(1,harvest))). Harvest is final apples plus, if ea
 }
 
 
-def public(task):
+def public(task, timer="cycles"):
     """Keep feedback, scoring and effort instructions the same across model families."""
+    metric, unit = {
+        "cycles": ("thread cycles", "cycle"),
+        "thread-ns": ("thread CPU time in nanoseconds", "CPU time"),
+        "elapsed-ns": ("elapsed time in nanoseconds", "elapsed time"),
+    }[timer]
     speed = task in AREAS["speed"]
     specific = (
-        "Minimize measured thread cycles across the complete workload. Each timed call includes input JSON decoding, program initialization, solving and result encoding. It excludes compilation. Every answer must be exact. No checkpoints on speed tasks."
+        f"Minimize measured {metric} across the complete workload. Each timed call includes input JSON decoding, program initialization, solving and result encoding. It excludes compilation. Every answer must be exact. No checkpoints on speed tasks."
         if speed
         else "You may call submit(plan) up to eight times. It saves a copy without returning feedback. The last saved copy is used only on work exhaustion. Otherwise return your final array. Missing output, exceptions and illegal plans fail."
     )
@@ -69,7 +74,7 @@ Write plain strict JavaScript ES2020, including function solve. You may replace 
 
 workLeft() starts near {BUDGET[task]} per input and counts down by one at each engine interrupt (roughly ten thousand loop iterations or function calls, varies by operation). It is not milliseconds. Use bounded algorithms and leave room to finish. {specific}
 
-A single failure scores zero on that whole workload. Your gain is a geometric mean of ratios to the starter over levels, inverted for costs. Speed uses the median of paired cycle ratios. SameGame and Apple add 1 to both scores before the ratio. Practice uses two separate inputs per workload. Your final program counts even if a practice version did better. You have {LIMIT_MINUTES} minutes from first opening this prompt, up to {ATTEMPTS} practice checks and one final submission.
+A single failure scores zero on that whole workload. Your gain is a geometric mean of ratios to the starter over levels, inverted for costs. Speed uses the median of paired {unit} ratios. SameGame and Apple add 1 to both scores before the ratio. Practice uses two separate inputs per workload. Your final program counts even if a practice version did better. You have {LIMIT_MINUTES} minutes from first opening this prompt, up to {ATTEMPTS} practice checks and one final submission.
 
 Use the exact same command prefix including your ticket as for brief. Change only the last word to test to send a draft as raw JavaScript on stdin using a quoted shell heredoc. Feedback shows your scores and work on the four practice levels. You may do this twice. Then change the last word to keep1 or keep2 to submit that draft unchanged, or save with a new final program on stdin. Finish with one submission even if a draft could be improved further. Only use these commands. Do not read any other files, run other commands, look up answers, seek help or use other agents. Return only the short SAVED receipt, or report an infrastructure error if the commands are unavailable.
 
