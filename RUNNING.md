@@ -29,7 +29,10 @@ python3 -m venv .venv
 python -m pip install "$(grep '^numpy==' requirements.txt)"
 python report.py
 python report.py --json > analysis.json
+python scorecard.py --output my-comparison.html
 ```
+
+Open `my-comparison.html` locally. Use the first menu to switch areas or tasks and the second to compare two models. The [chart builder](scorecard.py) replaces the data section of [scorecard.html](scorecard.html) in a new file. It refuses to overwrite an existing file. No server is required.
 
 The release includes measurements, hashes and session summaries. It omits private inputs, programs, returned plans, author credentials and conversations. You can audit the aggregation and the links between the files. You need the private archive to recheck what a solver returned or how long it ran. A hash alone cannot prove that a measurement is genuine.
 
@@ -119,6 +122,7 @@ python -m field.limits
 python -m field.overlap
 python -I -S verify.py runs/field-2/numbers
 python report.py runs/field-2/numbers
+python scorecard.py runs/field-2/numbers --output runs/field-2/comparison.html
 ```
 
 Seal once after collecting every entry. The CPU judge runs one program at a time. Each measured workload has its own file. After an interruption, restore the same environment and rerun the interrupted grading command. Keep completed files in place. The evaluator checks their program, lock and input hashes. A host watchdog or an inconsistent replay stops the run for investigation.

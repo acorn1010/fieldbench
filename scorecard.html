@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FieldBench 2 · Program gains on two sets of cases</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: var(--foreground,CanvasText);
+  --soft: var(--muted-foreground, color-mix(in srgb, var(--ink) 70%, transparent));
+  --rule: var(--border, color-mix(in srgb, var(--ink) 18%, transparent));
+  --spot: var(--chart-1, light-dark(#006b69,#68dbce));
+  --replay: var(--chart-3, light-dark(#864a0c,#ffc080));
+  --labels: 112px;
+  --unit: 70px;
+  --gap: 12px;
+}
+* { box-sizing:border-box }
+body { margin:0; font:14px/1.42 var(--font-sans,system-ui,sans-serif); color:var(--ink) }
+main { max-width:820px; margin:0 auto; display:grid; gap:14px; font-variant-numeric:tabular-nums }
+h2, p, figure, figcaption { margin:0 }
+h2 { font-size:16px; font-weight:650; letter-spacing:-.018em }
+header, .line { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
+select { appearance:auto; color:inherit; background:var(--card,Canvas); font:inherit; font-weight:550; padding:5px 8px; border:1px solid var(--rule); border-radius:var(--radius,6px); max-width:100% }
+select:focus-visible { outline:2px solid var(--spot); outline-offset:2px }
+label, .hint, .foot { color:var(--soft); font-size:12px }
+.frame { display:grid; gap:6px }
+.row { display:grid; grid-template-columns:var(--labels) minmax(0,1fr) var(--unit) var(--unit); align-items:center; gap:var(--gap); min-height:36px }
+.row.head { align-items:end; min-height:22px; color:var(--soft); font-size:12px }
+.n { text-align:right; white-space:nowrap }
+.name { font-weight:550; overflow-wrap:anywhere }
+[hidden] { display:none }
+.row.reference { border-top:1px solid var(--rule); padding-top:9px; margin-top:1px }
+.reference .name, .reference .n { color:var(--soft) }
+.track { position:relative; height:28px; background:linear-gradient(transparent 13px,var(--rule) 13px,var(--rule) 14px,transparent 14px) }
+.bar { position:absolute; top:8px; height:11px; border-radius:0 3px 3px 0; background:var(--spot) }
+.reference .bar { background:var(--soft); opacity:.55 }
+.point { position:absolute; width:4px; border-radius:1px; top:5px; height:17px; background:var(--replay); transform:translateX(-2px); outline:1.3px solid var(--background,Canvas) }
+.tick { position:absolute; border-left:1px dashed var(--soft); top:0; bottom:0 }
+.axis { position:relative; font-size:11px; height:18px; margin:0 calc(2 * var(--unit) + 2 * var(--gap)) 0 calc(var(--labels) + var(--gap)); color:var(--soft) }
+.axis span { position:absolute; transform:translateX(-50%) }
+.axis span:first-child { transform:none }
+.axis span:last-child { transform:translateX(-100%) }
+.key { display:inline-block; vertical-align:1px; margin-right:5px; background:var(--spot); width:12px; height:6px; border-radius:1px }
+.key.again { background:var(--replay); width:4px; height:10px; vertical-align:-1px }
+.box { display:grid; gap:10px; border-top:1px solid var(--rule); padding-top:14px }
+.compare { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px }
+.stat { display:grid; gap:2px }
+.value { font-size:19px; font-weight:630; letter-spacing:-.025em; line-height:1.22 }
+.foot { padding-bottom:3px }
+.small { font-size:13px }
+.tick { z-index:1; opacity:.85 }
+.point { z-index:2 }
+#reading { min-height:2.9em }
+#hint { min-height:2.9em }
+output { overflow-wrap:anywhere }
+@media(max-width:530px){
+  :root { --labels:80px; --unit:51px; --gap:6px }
+  body { font-size:12px }
+  .row.head, .hint, .foot { font-size:11px }
+  .row { min-height:30px }
+  .key { width:8px; margin-right:3px }
+  h2 { font-size:14px }
+  .value { font-size:15px }
+  .compare { grid-template-columns:.85fr 1.3fr .85fr; gap:6px }
+  .small { font-size:12px }
+  label { font-size:11px }
+  select { font-size:12px; padding:6px 4px }
+}
+@media(max-width:310px){
+  :root { --labels:60px; --unit:44px; --gap:4px }
+  body { font-size:11px }
+  .key { display:none }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h2>Gain over the working starter</h2>
+  <select id="view" aria-label="Choose overall, an area or a task"></select>
+</header>
+<figure class="frame" aria-live="polite">
+  <div class="row head"><span>System</span><span></span><span class="n"><i class="key"></i>Primary</span><span class="n"><i class="key again"></i>Repeat</span></div>
+  <div id="plot"></div>
+  <div class="axis" id="axis" aria-hidden="true"></div>
+  <figcaption class="hint" id="hint"></figcaption>
+</figure>
+<section class="box" id="pairs">
+  <div class="line">
+    <h2 id="comparison">Overall comparison</h2>
+    <select id="pair" aria-label="Choose two models to compare"></select>
+  </div>
+  <div class="compare" aria-live="polite">
+    <div class="stat"><label for="ratio">Primary ratio</label><output class="value" id="ratio"></output></div>
+    <div class="stat"><label for="interval" id="level"></label><output class="value" id="interval"></output></div>
+    <div class="stat"><label for="fresh">Repeat ratio</label><output class="value" id="fresh"></output></div>
+  </div>
+  <p class="small" id="reading"></p>
+  <p class="foot">A ratio above 1 favors the first model. The repeat uses the same programs on 408 fresh cases per build in reverse order. Intervals resample tasks and attempts. Each model had three attempts per task.</p>
+</section>
+</main>
+<noscript>This scorecard needs JavaScript. The results tables in RESULTS.md work without it.</noscript>
+<script type="application/json" id="scores">{"models":["astra","opus48","opus55","sol"],"labels":{"astra":"Astra 6.3","opus48":"Opus 4.8","opus55":"Opus 5.5","sol":"Sol","control":"Control"},"groups":[{"title":"Summary","values":["all","speed","planning","services","games"]},{"title":"Speed","values":["reuse","paths","areas"]},{"title":"Planning","values":["route","shop","mesh"]},{"title":"Services","values":["backbone","recover","log"]},{"title":"Games","values":["rail","same","apple"]}],"grades":{"all":{"label":"Overall","scores":{"astra":[4.941436948409618,5.10771876902734],"opus48":[2.305109482983116,2.330500684431024],"opus55":[3.6684427375664117,3.780444152980979],"sol":[3.0473415448870123,3.1286650473265816],"control":[1.9767656007040315,1.9797274261989684]},"note":"Four areas get equal weight. Control uses a fixed strategy per task, chosen on practice cases."},"speed":{"label":"Speed","scores":{"astra":[15.98137908669801,16.01153659207284],"opus48":[6.232923140110238,6.322798054784391],"opus55":[7.9360448037926465,8.019190467445421],"sol":[8.015076123881835,8.083911027530304],"control":[4.07280469176821,4.0375607278118695]},"note":"A 2× gain means the program used half the starter’s CPU cycles for the same correct answers."},"planning":{"label":"Planning","scores":{"astra":[2.5944851841588705,2.6126636961141725],"opus48":[2.02467604690326,2.0267133929235857],"opus55":[2.384315720381824,2.390344697581206],"sol":[2.278377771940067,2.2990901338821064],"control":[1.5765074443044576,1.5915514494084404]},"note":"Lower costs are better. Divide the starter’s cost by the program’s cost on matching inputs."},"services":{"label":"Services","scores":{"astra":[2.12841122796463,2.1390083078915842],"opus48":[1.6775208695570956,1.6881006285336173],"opus55":[2.004569457758346,2.0102899571330934],"sol":[1.8608210134898184,1.8604083697673355],"control":[1.6691161272539035,1.6777538974305495]},"note":"A simulator measures outage delays, recovery time and durable writes. Higher ratios mean lower cost."},"games":{"label":"Games","scores":{"astra":[6.756037373427621,7.60639568662902],"opus48":[1.3336779815847084,1.3636312938710045],"opus55":[4.774611010325665,5.300557411912665],"sol":[2.537736592140208,2.7710889980683193],"control":[1.4247692593151977,1.4247989691591958]},"note":"The objectives are cash, points and log-scaled apple harvests. Every game has a fixed move limit."},"reuse":{"label":"Reuse distance","scores":{"astra":[5.825769732967786,5.903698865060134],"opus48":[2.5804627504752404,2.6073705928189943],"opus55":[3.1480800819870316,3.1313379010343625],"sol":[3.198018676474084,3.1937758884331973],"control":[1.8735605433587972,1.7989608514259368]},"loads":{"astra":[3.7110410287812003,9.14557201559967],"opus48":[1.6453046116863441,4.047146017396354],"opus55":[1.9499009465826087,5.082518791517297],"sol":[2.008406318756128,5.092258154919156],"control":[1.1362657911011274,3.0892676142517983]},"note":"Workloads in order are uniform and skewed. Each has 12 cases per attempt."},"paths":{"label":"Network capacity","scores":{"astra":[47.16137172022001,47.73591663875581],"opus48":[16.696905047445078,16.787344379019356],"opus55":[21.311081995435597,21.142095709962963],"sol":[24.74319493468645,24.734839637038018],"control":[17.046236851195225,17.284036686650047]},"loads":{"astra":[30.884784854733297,72.01588073202643],"opus48":[11.349035814542447,24.56478618264335],"opus55":[14.150105642511768,32.09603004317653],"sol":[16.40999473209692,37.30809823956972],"control":[12.346680369948878,23.53460056310254]},"note":"Workloads in order are geometric and hub network. Each has 12 cases per attempt."},"areas":{"label":"Spatial reports","scores":{"astra":[14.856038517074923,14.5656400464331],"opus48":[5.620070232063807,5.77488274049875],"opus55":[7.450082146372278,7.789572378275113],"sol":[6.507080537964105,6.68730356366383],"control":[2.115361046600409,2.116851099492362]},"loads":{"astra":[16.87054914056935,13.082080410179552],"opus48":[5.955858176444716,5.303213823701922],"opus55":[11.909031884250853,4.660641144230716],"sol":[8.864026162357339,4.776847039031143],"control":[4.494347002689374,0.9956401574681992]},"note":"Workloads in order are small windows and wide windows. Each has 12 cases per attempt."},"route":{"label":"Delivery routes","scores":{"astra":[1.7090859927258462,1.7324198422461161],"opus48":[1.62891344850182,1.6491291433347053],"opus55":[1.6887601088477342,1.7121525509469329],"sol":[1.6397738540561528,1.651220776751258],"control":[1.6093176364572683,1.6233953428917116]},"loads":{"astra":[1.5024966550788632,1.9440808208510616],"opus48":[1.4543131942239576,1.8244756585090063],"opus55":[1.4826303540242565,1.923548035755885],"sol":[1.4411953866814529,1.8657139186641643],"control":[1.3986020737525782,1.8517799334184164]},"note":"Workloads in order are fleet cost and longest tour. Each has 12 cases per attempt."},"shop":{"label":"Machine scheduling","scores":{"astra":[1.3383687068316337,1.3325462416804512],"opus48":[1.1596162414663511,1.1558676416137719],"opus55":[1.3224686877543577,1.3244498437460621],"sol":[1.3069517036519753,1.302444418513781],"control":[1.2069727337981269,1.209611277584245]},"loads":{"astra":[1.361966184750119,1.3151800797130788],"opus48":[1.1661954210518808,1.1530741788195755],"opus55":[1.3299853666386139,1.3149944908874727],"sol":[1.3086086852471746,1.3052968201538144],"control":[1.2033503808003079,1.2106059908862674]},"note":"Workloads in order are finish time and flow time. Each has 12 cases per attempt."},"mesh":{"label":"Mesh layout","scores":{"astra":[7.635085355890793,7.72529538094037],"opus48":[4.393942167483006,4.367312209307775],"opus55":[6.069290526378641,6.022871866860442],"sol":[5.518660888650348,5.650718200736782],"control":[2.017199480010247,2.0530140632524874]},"loads":{"astra":[7.167267623837698,8.133438215402421],"opus48":[4.572950980100645,4.22194068014268],"opus55":[6.123881660466652,6.015186043092564],"sol":[5.312192025834421,5.733154572689827],"control":[2.000766606423274,2.033767321530741]},"note":"Workloads in order are local traffic and long links. Each has 12 cases per attempt."},"backbone":{"label":"Resilient network","scores":{"astra":[1.6984922235596176,1.7130595071003927],"opus48":[1.3318401697204758,1.35075036062543],"opus55":[1.5612261618718015,1.5668458310559639],"sol":[1.4346686891791118,1.4267378126143055],"control":[1.1971900659257535,1.2034377910219127]},"loads":{"astra":[1.9222073765456804,1.5008140477937324],"opus48":[1.4697798810824914,1.2068461818749794],"opus55":[1.7521764925181267,1.3910853951761601],"sol":[1.572648683372802,1.3087946910664152],"control":[1.2542023789444892,1.142769363232683]},"note":"Workloads in order are build cost and outage delay. Each has 12 cases per attempt."},"recover":{"label":"Workflow recovery","scores":{"astra":[1.2091346152369604,1.2101341664656653],"opus48":[1.0893999910574894,1.0840358995878787],"opus55":[1.1788606577515701,1.1766892856190159],"sol":[1.1363897435304098,1.1349523414382485],"control":[1.1515478433932864,1.155207233290561]},"loads":{"astra":[1.2076990603041795,1.2105718765699802],"opus48":[1.1019874718482334,1.076956291096115],"opus55":[1.211307812953101,1.1472826605538218],"sol":[1.1353146166341284,1.137465888556667],"control":[1.1788139680783831,1.1249123878175449]},"note":"Workloads in order are Montage and Cycles. Each has 12 cases per attempt."},"log":{"label":"Durable pages","scores":{"astra":[4.694922272726143,4.720972186923203],"opus48":[3.2536011920508114,3.2853091085396278],"opus55":[4.376581624974367,4.406441854535369],"sol":[3.95216328790915,3.9765189596536925],"control":[3.3729862386807703,3.3970444076360287]},"loads":{"astra":[4.943662075474244,4.458697785249712],"opus48":[3.619578734570539,2.924627834672721],"opus55":[4.616216362690204,4.14938668708773],"sol":[4.2515913155361895,3.6738231629224685],"control":[3.679785938278632,3.091765759519131]},"note":"Workloads in order are uniform writes and skewed writes. Each has 12 cases per attempt."},"rail":{"label":"Railway Company","scores":{"astra":[25.474167448542083,37.48507304887743],"opus48":[0.8302894800060492,0.9454974900992548],"opus55":[13.468665791442051,20.241461276764085],"sol":[5.5559813985520705,7.748668328714894],"control":[1.900124806828407,2.138316570332387]},"loads":{"astra":[54.71296005419805,11.860685412624994],"opus48":[0.8781375457904196,0.7850485654706836],"opus55":[26.58553532544323,6.823445756533285],"sol":[5.46735168967522,5.646047858847425],"control":[2.031478458247504,1.7772643696351769]},"note":"Workloads in order are 800 turns and early credit. Each has 32 cases per attempt. Missing submissions by Opus 4.8."},"same":{"label":"SameGame","scores":{"astra":[9.204145109819091,9.428758787987476],"opus48":[2.6030785244121293,2.5150391204803695],"opus55":[6.640002037073176,6.346855154956727],"sol":[2.4729548506640215,2.401296136873417],"control":[1.6243430407115254,1.5048494227327405]},"loads":{"astra":[8.013447801324451,10.571765025861271],"opus48":[2.38140930609697,2.845381424733423],"opus55":[6.052566752673702,7.284451184757191],"sol":[2.2122769726459754,2.7643490254786283],"control":[2.1314946521078135,1.2378592230099135]},"note":"Workloads in order are 40 moves and fourth move bonus. Each has 32 cases per attempt."},"apple":{"label":"Apple Incremental","scores":{"astra":[1.3152026457555177,1.2451562541803884],"opus48":[1.0975798846732592,1.0663155750604592],"opus55":[1.21708580274375,1.159215499668582],"sol":[1.1894950942645062,1.1436118008579252],"control":[0.9370736562408502,0.8988676059767533]},"loads":{"astra":[1.1926504039324066,1.4503478921391852],"opus48":[1.0791575727726046,1.116316684081881],"opus55":[1.1350156391188286,1.3050902561927746],"sol":[1.131771685289025,1.2501625528102853],"control":[0.9058889779219608,0.9693318481861923]},"note":"Workloads in order are 500 turns and early credit. Each has 32 cases per attempt."}},"pairs":[{"label":"Astra 6.3 / Sol","first":"astra","second":"sol","intervals":{"all":{"range":[1.2854919854158717,null],"level":"97.5%","note":"The full interval supports a lead of more than 5% for Astra 6.3 on these tasks. An upper limit of ∞ means some resamples gave the second model a zero score."},"speed":{"range":[1.7348813200733701,2.581057597580511],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"planning":{"range":[1.0230961848640008,1.3707733321271234],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"services":{"range":[1.0676673070246145,1.2267754767691192],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"games":{"range":[1.1174047584072777,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score."}}},{"label":"Opus 5.5 / Opus 4.8","first":"opus55","second":"opus48","intervals":{"all":{"range":[1.1484626082020637,null],"level":"97.5%","note":"The full interval supports a lead of more than 5% for Opus 5.5 on these tasks. An upper limit of ∞ means some resamples gave the second model a zero score."},"speed":{"range":[0.8476800439596909,2.0584017434423507],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"planning":{"range":[1.038313577035003,1.386472922211842],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"services":{"range":[1.0793581560357872,1.3424172069815437],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"games":{"range":[1.117058108880594,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score."}}},{"label":"Astra 6.3 / Opus 5.5","first":"astra","second":"opus55","intervals":{"all":{"range":[1.2395363990154455,1.5283222370312795],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"speed":{"range":[1.6939860076270175,3.1601521399793158],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"planning":{"range":[1.0103080237929136,1.249109218581186],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"services":{"range":[1.025981427693299,1.100831311249622],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"games":{"range":[1.084973702100974,1.8911436919716258],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."}}},{"label":"Astra 6.3 / Opus 4.8","first":"astra","second":"opus48","intervals":{"all":{"range":[1.5146801494870903,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score."},"speed":{"range":[2.127917791347214,4.227645088051476],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"planning":{"range":[1.050805082215003,1.7094869029183577],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"services":{"range":[1.115970681248067,1.4420172583630686],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"games":{"range":[1.206299418522594,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score."}}},{"label":"Opus 5.5 / Sol","first":"opus55","second":"sol","intervals":{"all":{"range":[1.0159600335373813,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score."},"speed":{"range":[0.6216144549009538,1.3284808381884807],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"planning":{"range":[1.0108019230827106,1.1090172142954302],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"services":{"range":[1.0307680383035807,1.144387250393432],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"games":{"range":[1.0321483787627634,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score."}}},{"label":"Opus 4.8 / Sol","first":"opus48","second":"sol","intervals":{"all":{"range":[0.0,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score. Some resamples gave the first model a zero score."},"speed":{"range":[0.46002678669809655,1.0343134525920852],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"planning":{"range":[0.7812004861480147,0.9906040298191687],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"services":{"range":[0.8217456025193034,0.9757585396610727],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled."},"games":{"range":[0.0,null],"level":"95%","note":"This comparison is descriptive. The interval shows how sensitive the ratio is to the tasks and attempts sampled. An upper limit of ∞ means some resamples gave the second model a zero score. Some resamples gave the first model a zero score."}}}]}</script>
+<script>
+"use strict"
+const find = id => document.getElementById(id)
+const data = JSON.parse(find("scores").textContent)
+function add(root, tag, className, text) {
+  const node = document.createElement(tag)
+  node.className = className
+  if (text !== undefined) {
+    node.textContent = text
+  }
+  root.appendChild(node)
+  return node
+}
+function format(number, places = 2) {
+  return number == null ? "∞" : number.toFixed(places) + "×"
+}
+function quotient(a, b, places) {
+  if (b === 0) {
+    return a ? "∞" : "n/a"
+  }
+  return format(a/b, places)
+}
+function scale(x) {
+  const base = 10 ** Math.floor(Math.log10(x))
+  const step = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(t => t * base >= x)
+  return (step || 10) * base
+}
+function paint() {
+  const selected = find("view").value
+  const item = data.grades[selected]
+  const root = find("plot")
+  const axis = find("axis")
+  root.replaceChildren()
+  axis.replaceChildren()
+  const maximum = scale(Math.max(1, ...Object.values(item.scores).flat()) * 1.02)
+  const models = [...data.models].sort((a,b) => item.scores[b][0] - item.scores[a][0])
+  for (const key of [...models,"control"]) {
+    const [primary, repeat] = item.scores[key]
+    const row = add(root,"div",key === "control" ? "row reference" : "row")
+    add(row,"span","name",data.labels[key])
+    const bar = add(row,"div","track")
+    bar.setAttribute("aria-hidden","true")
+    add(bar,"i","tick").style.left = 100/maximum + "%"
+    add(bar,"i","bar").style.width = primary/maximum*100 + "%"
+    add(bar,"i","point").style.left = repeat/maximum*100 + "%"
+    add(row,"span","n",format(primary))
+    add(row,"span","n",format(repeat))
+    row.title = data.labels[key] + " · Primary " + format(primary,4) + " · Repeat " + format(repeat,4)
+  }
+  add(axis,"span","","0").style.left = "0"
+  if (1/maximum > 0.15 && 1/maximum < 0.82) {
+    add(axis,"span","","1×").style.left = 100/maximum + "%"
+  } else {
+    add(axis,"span","",Number((maximum/2).toFixed(2)) + "×").style.left = "50%"
+  }
+  add(axis,"span","",Number(maximum.toFixed(2)) + "×").style.left = "100%"
+  find("hint").textContent = "Dashed line at 1×. " + item.note
+  compare()
+}
+function compare() {
+  if (!data.pairs.length) {
+    find("pairs").hidden = true
+    return
+  }
+  const pair = data.pairs[Number(find("pair").value)]
+  const key = find("view").value
+  const item = data.grades[key]
+  const [a, b] = [item.scores[pair.first], item.scores[pair.second]]
+  const comparison = pair.intervals[key]
+  find("comparison").textContent = item.label + " comparison"
+  find("ratio").textContent = quotient(a[0], b[0], 3)
+  find("fresh").textContent = quotient(a[1], b[1], 3)
+  if (comparison) {
+    find("level").textContent = comparison.level + " interval"
+    find("interval").textContent = comparison.range.map(x => x == null ? "∞" : x.toFixed(2)).join(" to ")
+    find("reading").textContent = comparison.note
+    return
+  }
+  const [first, second] = [item.loads[pair.first], item.loads[pair.second]]
+  find("level").textContent = "By workload"
+  find("interval").textContent = first.map((x, i) => quotient(x, second[i], 2)).join(" · ")
+  find("reading").textContent = "The two workload ratios use the primary cases. Each combines all three attempts. A single failed case gives that attempt zero for the whole workload."
+}
+for (const group of data.groups) {
+  const parent = add(find("view"),"optgroup","")
+  parent.label = group.title
+  for (const k of group.values) {
+    add(parent,"option","",data.grades[k].label).value = k
+  }
+}
+data.pairs.forEach((p,i) => {
+  add(find("pair"),"option","",p.label).value = i
+})
+find("view").value = "all"
+find("pair").value = "0"
+find("view").addEventListener("change", paint)
+find("pair").addEventListener("change", compare)
+paint()
+</script>
+</body>
+</html>
