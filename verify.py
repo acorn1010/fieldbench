@@ -166,7 +166,11 @@ def check_load(task, load, spec, lock, lock_hash, entries, stats):
     runs = load["runs"]
     special = {"control": (config["control_source"], f"choice{config['control']['mode']}")}
     if speed:
-        special["starter"] = (ref["code"], "timer")
+        # The reference binds the file. The measured program strips outer whitespace.
+        starter = ROOT / "field" / "starters" / f"{task}.js"
+        require(digest(starter) == ref["code"], "Wrong timing starter")
+        source = starter.read_text(encoding="utf8").strip().encode()
+        special["starter"] = (sha256(source).hexdigest(), "timer")
     require(set(runs) == set(lock["models"]) | set(special), "Missing model or control")
     means = {}
     for tag, builds in runs.items():

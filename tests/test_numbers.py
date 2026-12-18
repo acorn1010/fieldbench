@@ -2,12 +2,15 @@
 
 import copy
 from decimal import Decimal
+from hashlib import sha256
 from unittest import TestCase
 
-from verify import check_cases, check_load, gain, geometric
+from verify import ROOT, check_cases, check_load, gain, geometric
 
 CODE = "c" * 64
-START = "d" * 64
+SOURCE = (ROOT / "field/starters/reuse.js").read_bytes()
+START = sha256(SOURCE).hexdigest()
+TIMED = sha256(SOURCE.strip()).hexdigest()
 REF = "e" * 64
 
 
@@ -51,7 +54,7 @@ class Numbers(TestCase):
             "runs": {
                 "a": [copy.deepcopy(row) for _ in range(3)],
                 "control": [dict(row, selection="choice1")],
-                "starter": [dict(row, code=START, selection="timer", trials=[[5, 5]] * 7, gain=1)],
+                "starter": [dict(row, code=TIMED, selection="timer", trials=[[5, 5]] * 7, gain=1)],
             },
         }
 
