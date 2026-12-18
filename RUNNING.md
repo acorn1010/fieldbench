@@ -114,6 +114,7 @@ python -m field.evaluate controls
 python -m field.evaluate models
 python -m field.export
 python -m field.limits
+python -m field.overlap
 python -I -S verify.py runs/field-2/numbers
 python report.py runs/field-2/numbers
 ```
@@ -121,6 +122,8 @@ python report.py runs/field-2/numbers
 Seal once after collecting every entry. The CPU judge runs one program at a time. Each measured workload has its own file. After an interruption, restore the same environment and rerun the interrupted grading command. Keep completed files in place. The evaluator checks their program, lock and input hashes. A host watchdog or an inconsistent replay stops the run for investigation.
 
 The optional `field.limits` step computes one optimistic bound for each untimed case. The report checks every valid score against it. These bounds never affect rankings.
+
+The optional `field.overlap` check compares the public examples, calibration, practice and hidden inputs. For five tasks it also tests whether the same graph or machine order appears with different costs. This check preserves node labels. A renamed graph can escape it.
 
 The export checks the plans again and writes numerical records under `runs/field-2/numbers/`. This leaves the published `results/` intact. Archive your private files before changing any software. Some upstream generators draw their own random values, so a seed alone cannot reproduce a study.
 
