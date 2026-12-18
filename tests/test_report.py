@@ -10,6 +10,7 @@ from report import (
     sensitivity,
     single_attempt,
     single_attempt_indices,
+    starter_on_exhaustion,
     subset_index,
     summarize,
     task_mean,
@@ -107,6 +108,29 @@ class Diagnostics(TestCase):
         reward = opportunities("same", [load], ["a", "b"], [{**spec, "limits": [201, 201]}])
         self.assertAlmostEqual(reward["limit"], 2)
         self.assertAlmostEqual(reward["best_by_case"], 1)
+
+    def test_optional_starter_covers_only_untimed_budget_failures(self):
+        values = sample()
+        values["route"][0][1] = 0
+        values["rail"][0][1] = 0
+        values["reuse"][0][1] = 0
+        baseline = {"values": [400, 100]}
+        ok = {"selection": "final", "errors": [None, None], "values": [400, 100]}
+        budget = {**ok, "errors": [None, "budget"], "values": [100, None]}
+        error = {**budget, "errors": [None, "exception"]}
+        first = {"reference": baseline, "runs": {"m": [ok] * 3}}
+        draw = {
+            "workloads": {
+                t: [first, {"reference": baseline, "runs": {"m": [trial, ok, ok]}}]
+                for t, trial in (("route", budget), ("rail", error), ("reuse", budget))
+            }
+        }
+        result = starter_on_exhaustion(draw, values, "m")
+        self.assertEqual(
+            result["affected"], [{"task": "route", "load": 1, "build": 0, "cases": 1, "gain": 2}]
+        )
+        self.assertAlmostEqual(result["index"], ((4 / 3) * (2 / 3) ** 2) ** (1 / 24))
+        self.assertEqual(values["route"][0][1], 0)
 
     def test_author_deadline_counts_zero_without_inventing_a_tiny_program(self):
         stats = {"decisions": 12, "nested_decisions": 20, "max_depth": 3}

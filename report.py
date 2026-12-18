@@ -87,6 +87,38 @@ def close_tasks(draw, first, second, left, right):
     return rows
 
 
+def starter_on_exhaustion(draw, values, tag):
+    """Estimate a different host policy, with no changes to the programs or the official score.
+
+    For untimed cases that ran out of work without a usable save, supply
+    the starter plan for that case only. Retain every other failure.
+    """
+    alternative = {t: [list(row) for row in pairs] for t, pairs in values.items()}
+    affected = []
+    for task, loads in draw["workloads"].items():
+        if task in AREAS["speed"]:
+            continue
+        for c, load in enumerate(loads):
+            for attempt, row in enumerate(load["runs"][tag]):
+                failures = [e for e in row["errors"] if e]
+                if not failures or set(failures) != {"budget"}:
+                    continue
+                if row["selection"] == "missing":
+                    continue
+                ratios = (
+                    1 if error else case_gain(task, base, value)
+                    for base, value, error in zip(
+                        load["reference"]["values"], row["values"], row["errors"], strict=True
+                    )
+                )
+                gain = geometric(ratios)
+                alternative[task][attempt][c] = gain
+                affected.append(
+                    {"task": task, "load": c, "build": attempt, "cases": len(failures), "gain": gain}
+                )
+    return {"affected": affected, "index": scores.index(alternative)["all"]}
+
+
 def summarize(draw, values, tag):
     """Keep execution quality visible even if a load scores zero."""
     workloads = [load["runs"][tag] for pair in draw["workloads"].values() for load in pair]
@@ -107,6 +139,7 @@ def summarize(draw, values, tag):
         "scores": scores.index(values),
         "missing": sorted(absent),
         "without_missing": subset_index(values, omit=absent),
+        "starter_on_exhaustion": starter_on_exhaustion(draw, values, tag),
         "tasks": {t: task_mean(v) for t, v in values.items()},
         "loads": {t: list(map(mean, zip(*v, strict=True))) for t, v in values.items()},
         "checks": sum(len(r["errors"]) for r in rows),
