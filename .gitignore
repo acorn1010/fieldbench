@@ -9,3 +9,8 @@ __pycache__/
 *.log
 *.node
 .DS_Store
+/analysis.json
+/solver.js
+/draft.js
+/revision.js
+/final.js
