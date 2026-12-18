@@ -11,6 +11,8 @@ from math import isclose
 from pathlib import Path
 from statistics import mean, median
 
+import numpy as np
+
 from field import scores
 from field.data import AREAS, NAMES, TASKS, compact, read
 from field.export import matrix
@@ -255,6 +257,46 @@ def repeatability(results, models):
     return checks
 
 
+def single_attempt_indices(values, order=TASKS):
+    """Enumerate one program per task. Each choice has to handle both workloads.
+
+    The four areas have the same number of tasks, so every workload has
+    equal weight. Leave a failed workload at zero in every affected choice.
+    """
+    totals = np.array([1.0])
+    for task in order:
+        gains = np.asarray(values[task], dtype=float)
+        if gains.shape != (3, 2) or not np.isfinite(gains).all() or (gains < 0).any():
+            raise ValueError("Need three attempts with two gains each")
+        totals = np.multiply.outer(totals, gains.prod(axis=1)).ravel()
+    return totals ** (1 / (2 * len(order)))
+
+
+def single_attempt(primary, repeat, order=TASKS):
+    """Describe all observed combinations. These percentiles are not confidence intervals."""
+    a, b = (single_attempt_indices(draw, order) for draw in (primary, repeat))
+
+    def describe(values):
+        p05, median_value, p95 = np.quantile(values, (0.05, 0.5, 0.95), method="inverted_cdf")
+        return {
+            "p05": float(p05),
+            "median": float(median_value),
+            "p95": float(p95),
+            "zeroes": int((values == 0).sum()),
+        }
+
+    positive = (a > 0) & (b > 0)
+    within = np.maximum(a, b) <= scores.MARGIN * np.minimum(a, b)
+    return {
+        "count": len(a),
+        "primary": describe(a),
+        "repeat": describe(b),
+        "positive_both": int(positive.sum()),
+        "within_margin": int((positive & within).sum()),
+        "zero_on_one_draw": int(((a == 0) ^ (b == 0)).sum()),
+    }
+
+
 def author_summary(sessions):
     """Elapsed time includes any wait for practice feedback and excludes initial setup."""
     return {
@@ -279,9 +321,10 @@ def analyze(folder):
     }
     bound_file = folder / "limits.json"
     limits = read(bound_file) if bound_file.exists() else None
-    results = {
-        s: analyze_draw(read(folder / (s + ".json")), models, flags, table, limits)
-        for s, table in checked.items()
+    draws = {s: read(folder / (s + ".json")) for s in checked}
+    results = {s: analyze_draw(draws[s], models, flags, table, limits) for s, table in checked.items()}
+    results["single_attempt"] = {
+        m: single_attempt(matrix(draws["primary"], m), matrix(draws["repeat"], m)) for m in models
     }
     results["repeatability"] = repeatability(results, models)
     if sessions:

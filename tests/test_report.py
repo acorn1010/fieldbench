@@ -8,6 +8,8 @@ from report import (
     pair_order,
     repeatability,
     sensitivity,
+    single_attempt,
+    single_attempt_indices,
     subset_index,
     summarize,
     task_mean,
@@ -39,6 +41,32 @@ class Diagnostics(TestCase):
         self.assertEqual(result["omitted_tasks"], ["mesh"])
         self.assertEqual(result["clean"], 1)
         self.assertAlmostEqual(result["two_new"], 16)
+
+    def test_shorter_run_pairs_both_loads_and_matches_the_same_build_on_each_draw(self):
+        primary = {"a": [[4, 1], [1, 4], [1, 0]], "b": [[4, 4], [1, 1], [1, 1]]}
+        repeat = {**primary, "a": [[4, 1], [1, 0], [1, 4]]}
+        indices = single_attempt_indices(primary, ("a", "b"))
+        self.assertEqual(len(indices), 9)
+        self.assertAlmostEqual(indices[0], 64**0.25)
+        result = single_attempt(primary, repeat, ("a", "b"))
+        self.assertEqual(result["count"], 9)
+        self.assertEqual(result["primary"]["zeroes"], 3)
+        self.assertEqual(result["zero_on_one_draw"], 6)
+        self.assertEqual(result["positive_both"], 3)
+        self.assertEqual(result["within_margin"], 3)
+        self.assertEqual(result["primary"]["p05"], 0)
+        self.assertAlmostEqual(result["primary"]["median"], 2**0.5)
+        self.assertAlmostEqual(result["primary"]["p95"], 64**0.25)
+
+    def test_two_failed_attempts_do_not_count_as_a_stable_positive_score(self):
+        values = {"x": [[0, 0], [0, 0], [1, 4]]}
+        changed = {"x": [[0, 0], [0, 0], [1, 9]]}
+        result = single_attempt(values, changed, ("x",))
+        self.assertEqual(result["primary"]["median"], 0)
+        self.assertEqual(result["within_margin"], 0)
+        self.assertEqual(result["positive_both"], 1)
+        with self.assertRaises(ValueError):
+            single_attempt_indices({"x": [[1, 2], [3, 4]]}, ("x",))
 
     def test_reversal_and_tie_are_different(self):
         equal = {t: 1 for t in TASKS}
