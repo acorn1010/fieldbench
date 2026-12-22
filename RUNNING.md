@@ -10,7 +10,7 @@ Use the repository root as the working directory. Choose how far you want to go.
 | Compute uncertainty from published numbers | Python and NumPy | [Build the report](#check-the-numbers) |
 | Run a study with new authors | A fresh clone, tools below and your own way to call each author | [Prepare a study](#prepare-a-study) |
 
-The published study used 12 tasks, three independent attempts per model and two hidden sets. A fresh study gets different inputs. Use its results to compare programs tested together. Keep scores from different runs separate.
+The published study used 12 tasks, three independent attempts per model and two hidden sets. Opus 5.6 used the same inputs and scoring rules. Its [registration and measurements](results/opus56) are separate from the original four entries. A fresh study gets different inputs. Compare programs on matching inputs.
 
 ## Check the numbers
 

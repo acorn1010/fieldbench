@@ -144,15 +144,32 @@ def check_entries(folder, lock, lock_hash):
                 "Session exceeded limits",
             )
             method = record["method"]
+            if record["selection"] in ("final", "carried"):
+                require(method in ("save", "keep1", "keep2"), "Invalid final method")
             if record["selection"] == "missing":
                 require(
                     method == "missing" and record["seconds"] == 1200 and not record["practice"],
                     "Misclassified missing entry",
                 )
             if method in ("keep1", "keep2"):
+                require(len(record["practice"]) >= int(method[-1]), "Missing practice draft")
                 require(
                     record["practice"][int(method[-1]) - 1]["sha256"] == record["program"], "Draft mismatch"
                 )
+            for attempt in record["practice"]:
+                require(
+                    valid_hash(attempt["sha256"]) and len(attempt["gains"]) == 2
+                    and all(isfinite(g) and g >= 0 for g in attempt["gains"])
+                    and all(type(attempt[k]) is int and 0 <= attempt[k] <= 4 for k in ("failed", "stops")),
+                    "Invalid practice record",
+                )
+            rejected = record.get("practice_stdin_errors", 0)
+            recovered = record.get("practice_reply_recovered", False)
+            require(
+                type(rejected) is int and rejected >= 0 and type(recovered) is bool
+                and (not recovered or record["practice"]),
+                "Invalid practice incident",
+            )
             require(bool(record["extras"]) == bool(record["extra_commands"]), "Missing audit labels")
     return entries, digest(file)
 
@@ -241,8 +258,52 @@ def check_source(lock, rev):
     print(f"Matched {len(files)} source files at {revision}")
 
 
-def verify(folder, source=None):
-    """Recompute indices for both independent sets of cases."""
+def supplement(folder, tag, files, lock, lock_hash, draws, stats):
+    """Check one later entry using the original references and new paired timer checks."""
+    require(re.fullmatch("[a-z0-9][a-z0-9-]{0,31}", tag), "Invalid entry name")
+    require(tag not in {*lock["models"], "starter", "reference", "control"}, "Duplicate model")
+    require(set(files) == {"registration", "entries", "sessions", *DRAWS}, "Incomplete file list")
+    base = folder / tag
+    for name, expected in files.items():
+        require(digest(base / f"{name}.json") == expected, f"Changed {tag} {name}")
+    registration = read(base / "registration.json")
+    require(registration["parent"] == lock_hash, "Entry registered for a different study")
+    require(
+        registration["builds"] == 3 and registration["seconds"] == 1200 and registration["practice_checks"] == 2,
+        "Different authoring limits",
+    )
+    spec = registration["model"]
+    require(spec["options"] in ({"effort": "high"}, {"reasoningEffort": "high"}), "Different effort")
+    study = {**lock, "models": {tag: spec}, "order": registration["order"], "prior": []}
+    entries, entries_hash = check_entries(base, study, lock_hash)
+    results = {}
+    for split in DRAWS:
+        added = read(base / f"{split}.json")
+        require(set(added["workloads"]) == set(TASKS), "Different task list")
+        for task, loads in added["workloads"].items():
+            require(len(loads) == 2, "A workload is missing")
+            for index, runs in enumerate(loads):
+                original = draws[split]["workloads"][task][index]
+                keys = {tag, "starter"} if task in AREAS["speed"] else {tag}
+                require(set(runs) == keys, "Missing or extra measurements")
+                loads[index] = {
+                    "reference": original["reference"],
+                    "runs": {**runs, "control": original["runs"]["control"]},
+                }
+        scores = check_draw(added, split, study, lock_hash, entries, entries_hash, stats)
+        results[split] = scores[tag]
+        draws[split].setdefault("additional_timers", {})[tag] = [
+            block["runs"]["starter"][0]["gain"]
+            for task in AREAS["speed"] for block in added["workloads"][task]
+        ]
+        for task, loads in added["workloads"].items():
+            for original, checked in zip(draws[split]["workloads"][task], loads, strict=True):
+                original["runs"][tag] = checked["runs"][tag]
+    return spec, read(base / "sessions.json"), results
+
+
+def verified_study(folder, source=None):
+    """Check the registered comparison first, then attach later measurements in memory."""
     lock_file = folder / "study-lock.json"
     lock, lock_hash = read(lock_file), digest(lock_file)
     require(lock["edition"] == 2 and lock["builds"] == 3 and lock["timing_pairs"] == 7, "Unknown design")
@@ -259,12 +320,27 @@ def verify(folder, source=None):
     stats = {}
     with localcontext() as ctx:
         ctx.prec = 48
-        return {
-            split: check_draw(
-                read(folder / (split + ".json")), split, lock, lock_hash, entries, entries_hash, stats
-            )
+        draws = {split: read(folder / f"{split}.json") for split in DRAWS}
+        tables = {
+            split: check_draw(draws[split], split, lock, lock_hash, entries, entries_hash, stats)
             for split in DRAWS
         }
+        sessions = read(folder / "sessions.json") if (folder / "sessions.json").exists() else []
+        manifest = folder / "additions.json"
+        if manifest.exists():
+            require(sessions, "Missing original session records")
+            for tag, files in read(manifest).items():
+                model, receipts, scores = supplement(folder, tag, files, lock, lock_hash, draws, stats)
+                lock["models"][tag] = model
+                sessions.extend(receipts)
+                for split in DRAWS:
+                    tables[split][tag] = scores[split]
+    return lock["models"], sessions, draws, tables
+
+
+def verify(folder, source=None):
+    """Return the two verified score tables, including any later models."""
+    return verified_study(folder, source)[3]
 
 
 def main():

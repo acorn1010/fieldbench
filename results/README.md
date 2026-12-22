@@ -4,7 +4,7 @@ Run `python3 -I -S verify.py --source ef94a3d` from the repository root to check
 
 ## Trace a score
 
-Each draw has a `workloads` object. Choose a task, then workload 0 or 1 in the order printed by `python3 bench.py list`. Each workload includes the correct starter result under `reference`. Its `runs` object contains three entries per model, a single `control` and, for speed tests, a single `starter` timing check.
+Each draw has a `workloads` object. Choose a task, then workload 0 or 1 in the order printed by `python3 bench.py list`. In [primary.json](primary.json) and [repeat.json](repeat.json), each workload includes the correct starter result under `reference`. Its `runs` object contains three entries per model in the original study, a single `control` and, for speed tests, a single `starter` timing check.
 
 For example, this prints the three attempts for Sol on the first routing workload. Each gain compares the program with the starter on matching cases.
 
@@ -17,6 +17,14 @@ draw = json.loads(Path("results/primary.json").read_bytes())
 load = draw["workloads"]["route"][0]
 attempts = load["runs"]["sol"]
 print([row["gain"] for row in attempts])
+print(mean(row["gain"] for row in attempts))
+```
+
+For Opus 5.6, open [opus56/primary.json](opus56/primary.json) or [opus56/repeat.json](opus56/repeat.json). These files store just the new runs and the new speed checks. The verifier matches them to the original starter results by task, workload and input hash.
+
+```python
+draw = json.loads(Path("results/opus56/primary.json").read_bytes())
+attempts = draw["workloads"]["route"][0]["opus56"]
 print(mean(row["gain"] for row in attempts))
 ```
 
@@ -48,7 +56,13 @@ The speed trials alternate execution order. The stored pairs always put the star
 | [repeat.json](repeat.json) | New cases for the same programs in reverse execution order |
 | [limits.json](limits.json) | Optimistic per-case limits on untimed objectives |
 | [overlap.json](overlap.json) | Input counts, public example hashes and repeated labeled layouts |
+| [additions.json](additions.json) | File hashes for models tested separately on the same inputs |
+| [opus56/registration.json](opus56/registration.json) | Model ID, settings, attempt order, limits and hash of the original study lock |
+| [opus56/entries.json](opus56/entries.json) | Program hashes in the order fixed before the run |
+| [opus56/sessions.json](opus56/sessions.json) | Submission times, practice results, extra commands and two practice incidents |
 
 In `sessions.json`, `seconds` is the time between opening the brief and submission, capped at 1,200 for a missed deadline. `practice_seconds` estimates total time waiting on the practice runner. `method` records a new final answer or which practice draft the author chose. `selection` distinguishes a carried entry from a new one. The late Railway entry has no draft and scores zero. Its exception rows come from checking empty source.
+
+The Opus 5.6 session records count rejected practice inputs under `practice_stdin_errors`. A true `practice_reply_recovered` means the same author received a delayed practice report after a runner error. The [audit](../RESULTS.md#authoring-conditions) shows how the comparison changes if we leave those attempts out of every model's score. Run `python report.py --json` and look for `practice_incidents` to check the numbers.
 
 The numerical files omit the original cases and programs. They support independent checks of the arithmetic and record links. Replaying the actual program requires the private study archive.

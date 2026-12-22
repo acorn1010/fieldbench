@@ -10,21 +10,22 @@ The model gets 20 minutes per attempt and can test two drafts on practice cases.
 
 ## Results
 
-All four models used the High setting. The control is a fixed set of solvers chosen on practice cases.
+All five models used the High setting. The control is a fixed set of solvers chosen on practice cases.
 
 | System | Primary | Fresh cases | Speed | Planning | Services | Games |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Astra 6.3 | 4.941× | 5.108× | 15.981× | 2.594× | 2.128× | 6.756× |
+| Opus 5.6 | 4.937× | 5.078× | 17.579× | 2.536× | 2.100× | 6.346× |
 | Opus 5.5 | 3.668× | 3.780× | 7.936× | 2.384× | 2.005× | 4.775× |
 | Sol | 3.047× | 3.129× | 8.015× | 2.278× | 1.861× | 2.538× |
 | Opus 4.8 | 2.305× | 2.331× | 6.233× | 2.025× | 1.678× | 1.334× |
 | Control | 1.977× | 1.980× | 4.073× | 1.577× | 1.669× | 1.425× |
 
-**Astra 6.3 led all 12 tasks on both sets.** On the primary set it scored 1.2% above Opus 5.5 on delivery routes and more than twice as high on network capacity.
+**Astra 6.3 and Opus 5.6 finished 0.09% apart on the primary set and 0.59% apart on fresh cases.** Both passed all 2,448 checks. The [uncertainty estimates](RESULTS.md#paired-comparisons) leave room for either model to lead.
 
-The four area scores use the primary set. For the fresh set, we ran the same programs on 408 different inputs. [Results by task](RESULTS.md#task-gains-on-the-primary-set) show where each model gained the most.
+Opus 5.6 led all three speed tasks on the primary set. Astra led the other nine tasks. Opus 5.6 scored 34.6% above Opus 5.5 overall, with the largest gains in speed. See the [results by task](RESULTS.md#task-gains-on-the-primary-set).
 
-Tool use and time spent varied by model. The gap between the two Opus models shrank when we excluded sessions with extra commands. See the [audit](RESULTS.md#authoring-conditions) and [uncertainty estimates](RESULTS.md#paired-comparisons).
+The four area scores use the primary set. For the fresh set, we ran the same programs on 408 different inputs. The [session audit](RESULTS.md#authoring-conditions) covers time spent, extra commands and two practice issues.
 
 ## What's in the benchmark?
 

@@ -1,11 +1,13 @@
 """Check chart labels, task data and safe replacement of the published numbers."""
 
 import json
+from math import comb
 from pathlib import Path
 from unittest import TestCase
 
 from field.data import AREAS, TASKS, read
 from scorecard import MARKER, TEMPLATE, payload, render
+from verify import verify
 
 
 def row(value, missing=()):
@@ -47,7 +49,14 @@ class Scorecard(TestCase):
         content = json.loads(template.split(MARKER)[1].split("</script>")[0])
         self.assertEqual(render(template, content), template)
         original = read(Path("results/study-lock.json"))
-        self.assertEqual(set(content["models"]), set(original["models"]))
+        manifest = Path("results/additions.json")
+        models = set(original["models"]) | (set(read(manifest)) if manifest.exists() else set())
+        self.assertEqual(set(content["models"]), models)
         self.assertEqual(set(content["grades"]), {"all", *AREAS, *TASKS})
-        self.assertEqual(len(content["pairs"]), 6)
+        self.assertEqual(len(content["pairs"]), comb(len(models), 2))
         self.assertEqual(sum(p["intervals"]["all"]["level"] == "97.5%" for p in content["pairs"]), 2)
+        scores = verify(Path("results"))
+        for i, split in enumerate(("primary", "repeat")):
+            for tag, row in scores[split].items():
+                for area, value in row.items():
+                    self.assertAlmostEqual(content["grades"][area]["scores"][tag][i], float(value), places=12)

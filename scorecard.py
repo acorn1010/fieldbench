@@ -16,6 +16,7 @@ MARKER = '<script type="application/json" id="scores">'
 TITLES = {
     ("astra", "gpt-6.3-astra"): "Astra 6.3",
     ("sol", "gpt-6-sol"): "Sol",
+    ("opus56", "claude-opus-5-6"): "Opus 5.6",
     ("opus55", "claude-opus-5-5"): "Opus 5.5",
     ("opus48", "claude-opus-4-8"): "Opus 4.8",
 }
@@ -122,7 +123,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="a new HTML file")
     args = parser.parse_args()
     data = analyze(args.directory)
-    content = payload(data, read(args.directory / "study-lock.json"))
+    study = read(args.directory / "study-lock.json")
+    content = payload(data, {**study, "models": data["models"]})
     page = render(TEMPLATE.read_text(encoding="utf-8"), content)
     with args.output.open("x", encoding="utf-8") as out:
         out.write(page)

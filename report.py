@@ -18,7 +18,7 @@ from field.data import AREAS, NAMES, TASKS, compact, read
 from field.export import matrix
 from field.runner import geometric
 from field.runner import ratio as case_gain
-from verify import verify
+from verify import verified_study
 
 PAIRS = (("astra", "sol"), ("opus55", "opus48"))
 REPLACEMENTS = ("mesh", "backbone")
@@ -204,7 +204,7 @@ def pair_summary(draw, values, summary, first, second, flags):
 def pair_order(models):
     """Put the registered comparisons first. Use a fixed direction for each descriptive pair."""
     order = list(
-        dict.fromkeys([m for m in ("astra", "opus55", "opus48", "sol") if m in models] + list(models))
+        dict.fromkeys([m for m in ("astra", "opus56", "opus55", "opus48", "sol") if m in models] + list(models))
     )
     pairs = [p for p in PAIRS if set(p) <= set(models)]
     registered = {frozenset(p) for p in pairs}
@@ -272,6 +272,7 @@ def analyze_draw(draw, models, flags, checked, limits=None):
         "index": summary,
         "comparisons": [pair_summary(draw, values, summary, a, b, flags) for a, b in pair_order(models)],
         "timer_check": timer,
+        "additional_timers": draw.get("additional_timers", {}),
         "native": {task: [native(task, row) for row in loads] for task, loads in draw["workloads"].items()},
     }
 
@@ -377,18 +378,15 @@ def author_summary(sessions):
 
 
 def analyze(folder):
-    checked = verify(folder)
-    models = read(folder / "study-lock.json")["models"]
-    sessions_file = folder / "sessions.json"
-    sessions = read(sessions_file) if sessions_file.exists() else []
+    models, sessions, draws, checked = verified_study(folder)
     flags = {
         tag: {(s["task"], s["build"]) for s in sessions if s["model"] == tag and s["extras"]}
         for tag in models
     }
     bound_file = folder / "limits.json"
     limits = read(bound_file) if bound_file.exists() else None
-    draws = {s: read(folder / (s + ".json")) for s in checked}
     results = {s: analyze_draw(draws[s], models, flags, table, limits) for s, table in checked.items()}
+    results["models"] = models
     results["single_attempt"] = {
         m: single_attempt(matrix(draws["primary"], m), matrix(draws["repeat"], m)) for m in models
     }
@@ -398,6 +396,19 @@ def analyze(folder):
     results["repeatability"] = repeatability(results, models)
     if sessions:
         results["authors"] = {m: author_summary([s for s in sessions if s["model"] == m]) for m in models}
+        # Drop the same task and attempt on every side, keeping both workloads together.
+        affected = {
+            (s["task"], s["build"]) for s in sessions
+            if s.get("practice_stdin_errors") or s.get("practice_reply_recovered")
+        }
+        if affected:
+            results["practice_incidents"] = {
+                "excluded": sorted(affected),
+                **{
+                    split: {m: subset_index(matrix(draw, m), omit=affected) for m in models}
+                    for split, draw in draws.items()
+                },
+            }
     return results
 
 
@@ -423,9 +434,8 @@ def main():
             point = "undefined" if view["ratio"] is None else f"{view['ratio']:.4f}"
             bounds = f"{low:.4f}" if low is not None else "unbounded"
             bounds += f" to {high:.4f}" if high is not None else " to infinity"
-            print(
-                f"{pair['first']} / {pair['second']}   {point}   {level} interval {bounds}   {view['verdict']}"
-            )
+            decision = view["verdict"] if "screen" in pair else "descriptive"
+            print(f"{pair['first']} / {pair['second']}   {point}   {level} interval {bounds}   {decision}")
     print("\nReversals across the two draws")
     for row in result["repeatability"]:
         print(row["first"], "/", row["second"], ", ".join(row["reversals"]) or "none")
