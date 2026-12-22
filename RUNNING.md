@@ -129,6 +129,15 @@ python scorecard.py runs/field-2/numbers --output runs/field-2/comparison.html
 
 Seal once after collecting every entry. The CPU judge runs one program at a time. Each measured workload has its own file. After an interruption, restore the same environment and rerun the interrupted grading command. Keep completed files in place. The evaluator checks their program, lock and input hashes. A host watchdog or an inconsistent replay stops the run for investigation.
 
+To speed up grading, you can replace the two commands after `seal` with the following commands. Use up to six workers. Each worker starts a separate Node process.
+
+```sh
+python case_workers.py controls --workers 6
+python case_workers.py models --workers 6
+```
+
+The [parallel runner](case_workers.py) divides a single untimed workload among the workers and restores the original order before scoring. The judge still runs every untimed case twice and checks the plans independently. Speed workloads run alone with all seven timing pairs. Choose the worker count before starting a study and record it with the results.
+
 The optional `field.limits` step computes one optimistic bound for each untimed case. The report checks every valid score against it. These bounds never affect rankings.
 
 The optional `field.overlap` check compares the public examples, calibration, practice and hidden inputs. For five tasks it also tests whether the same graph or machine order appears with different costs. This check preserves node labels. A renamed graph can escape it.
