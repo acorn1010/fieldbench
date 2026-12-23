@@ -1,0 +1,8 @@
+
+## Scoring
+
+Submit synchronous CommonJS with relative imports and index.js as entry point. You have two public practice checks and one final submission. You can test in your own directory without a writing deadline. Do not access the judge, hidden cases, other programs or network. Practice covers the first three levels on familiar distributions. Scored draws include distribution changes.
+
+All entries face the same levels. Each level averages two worlds in each of four families. A world earns quality divided by (1 + cost / allowance). Sum level means. An error earns zero on that world only. Correctness and coverage are reported separately. The four software repair tasks require exact replies for quality 1. Their allowances use input size (number of requests and stock rows, table rows, messages or writes), divided by 12 for billing and 5 for journal. Cache allowance equals requests. The base ledger and lab allowances are 256 and 128. Starting at level 8 (zero based), divide every allowance by level minus 6. Thus level 8 requires half the original cost for the same credit, level 9 requires a third, and so on. These rules supersede the original level allowances.
+
+Cost counts request instructions in millions, extra peak heap in 64 KiB units, saved bytes / 256, network bytes / 1024 and each lab experiment. Execution uses QuickJS with no Node APIs or clock. Each world has 65,536 million WebAssembly instructions across all calls and starts, 4,096 interrupts, a 48 MiB heap per guest, 1 MiB stack and 1,048,576 characters per JSON reply. Saved data totals at most 1 MiB. Source is limited to 400 JS files and 1 MiB. No wall time earns points.

@@ -2,6 +2,10 @@
 
 **How much can a coding model improve a program that already works?**
 
+[FieldBench 6](engineering/six/README.md) tests seven engineering tasks, from database repairs to distributed ledgers and cache management. Authors have two practice checks and no writing deadline. The judge scores each program on correctness, decision quality and resource use. See the [calibration results](results/six/README.md) and [blind review](results/six/comparison.md).
+
+## Original benchmark
+
 The model gets 20 minutes per attempt and can test two drafts on practice cases. An automated judge runs the final JavaScript program on unseen inputs, checks its answers and measures the improvement over the starter.
 
 **1×** matches the starter. Cut the cost in half for **2×**, then halve it again for **4×**. The score has no preset ceiling, though each task has its own limits.

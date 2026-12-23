@@ -1,0 +1,16 @@
+{
+  "name": "fieldbench-engineering",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test.mjs ladder.test.mjs frontier/test.mjs six/*.test.mjs"
+  },
+  "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "acorn": "8.16.0",
+    "astring": "1.9.0",
+    "mingo": "6.7.1",
+    "quickjs-emscripten": "0.32.0",
+    "wasmparser": "5.12.0"
+  }
+}
