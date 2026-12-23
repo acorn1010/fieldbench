@@ -1,0 +1,1402 @@
+[
+  {
+    "model": "sol",
+    "task": "lookup",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "c70de2be3b20"
+  },
+  {
+    "model": "opus48",
+    "task": "lookup",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "84bb85d47d98"
+  },
+  {
+    "model": "astra",
+    "task": "lookup",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d5787e5f12ce"
+  },
+  {
+    "model": "opus56",
+    "task": "lookup",
+    "round": 1,
+    "effort": "high",
+    "practice": 1,
+    "receipt": "fb93be2f2cfd"
+  },
+  {
+    "model": "opus55",
+    "task": "lookup",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "4b3fb59c33a0"
+  },
+  {
+    "model": "opus48",
+    "task": "lab",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d5d562600179"
+  },
+  {
+    "model": "astra",
+    "task": "lab",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "553377e1dbf8"
+  },
+  {
+    "model": "opus56",
+    "task": "lab",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ded2b60de417"
+  },
+  {
+    "model": "opus55",
+    "task": "lab",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "f0aa6fee200b"
+  },
+  {
+    "model": "sol",
+    "task": "lab",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "4dadbbfc39bc"
+  },
+  {
+    "model": "astra",
+    "task": "cluster",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "a84ad883841c"
+  },
+  {
+    "model": "opus56",
+    "task": "cluster",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "87c3c3ac9beb"
+  },
+  {
+    "model": "opus55",
+    "task": "cluster",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d411de13db0c"
+  },
+  {
+    "model": "sol",
+    "task": "cluster",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "458cb27a96c3"
+  },
+  {
+    "model": "opus48",
+    "task": "cluster",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "32333ca1e475"
+  },
+  {
+    "model": "opus56",
+    "task": "cache",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "88c682bf8f74"
+  },
+  {
+    "model": "opus55",
+    "task": "cache",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "f5c8af3fc6d8"
+  },
+  {
+    "model": "sol",
+    "task": "cache",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2bcccb4f9672"
+  },
+  {
+    "model": "opus48",
+    "task": "cache",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2db553cfec96"
+  },
+  {
+    "model": "astra",
+    "task": "cache",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "972198d0817b"
+  },
+  {
+    "model": "opus55",
+    "task": "journal",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0253dd625d37"
+  },
+  {
+    "model": "sol",
+    "task": "journal",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b8a5bfd02add"
+  },
+  {
+    "model": "opus48",
+    "task": "journal",
+    "round": 1,
+    "effort": "high",
+    "practice": 1,
+    "receipt": "865c688465be"
+  },
+  {
+    "model": "astra",
+    "task": "journal",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b7214b09a4f7"
+  },
+  {
+    "model": "opus56",
+    "task": "journal",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "35b7e37637e7"
+  },
+  {
+    "model": "sol",
+    "task": "pages",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "94d970971d41"
+  },
+  {
+    "model": "opus48",
+    "task": "pages",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "eae6f2d5a50d"
+  },
+  {
+    "model": "astra",
+    "task": "pages",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "3c22edb0a07b"
+  },
+  {
+    "model": "opus56",
+    "task": "pages",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "62c01bed7884"
+  },
+  {
+    "model": "opus55",
+    "task": "pages",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "e977fb9226e1"
+  },
+  {
+    "model": "opus48",
+    "task": "billing",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "03f65c3702f1"
+  },
+  {
+    "model": "astra",
+    "task": "billing",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "12794acba1bb"
+  },
+  {
+    "model": "opus56",
+    "task": "billing",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "693b1ec3121f"
+  },
+  {
+    "model": "opus55",
+    "task": "billing",
+    "round": 1,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "7565b53329cb"
+  },
+  {
+    "model": "sol",
+    "task": "billing",
+    "round": 1,
+    "effort": "high",
+    "practice": 1,
+    "receipt": "e04a9f9ac9c0"
+  },
+  {
+    "model": "astra",
+    "task": "cache",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8b61e41d8b39"
+  },
+  {
+    "model": "opus56",
+    "task": "cache",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "06849fd75177"
+  },
+  {
+    "model": "opus55",
+    "task": "cache",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "bc542375c7f6"
+  },
+  {
+    "model": "sol",
+    "task": "cache",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b54ea2892438"
+  },
+  {
+    "model": "opus48",
+    "task": "cache",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6c8786ca1e8f"
+  },
+  {
+    "model": "opus56",
+    "task": "journal",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "48cb34e82c14"
+  },
+  {
+    "model": "opus55",
+    "task": "journal",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2592831926d3"
+  },
+  {
+    "model": "sol",
+    "task": "journal",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "52a28bedc0e3"
+  },
+  {
+    "model": "opus48",
+    "task": "journal",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "be39a0ff06b1"
+  },
+  {
+    "model": "astra",
+    "task": "journal",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b91c3ed41879"
+  },
+  {
+    "model": "opus55",
+    "task": "pages",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "5d8c42a60679"
+  },
+  {
+    "model": "sol",
+    "task": "pages",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ae7056a44342"
+  },
+  {
+    "model": "opus48",
+    "task": "pages",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8c3ec37a0f5e"
+  },
+  {
+    "model": "astra",
+    "task": "pages",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "3b1d45bda22d"
+  },
+  {
+    "model": "opus56",
+    "task": "pages",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ca9695b96ba3"
+  },
+  {
+    "model": "sol",
+    "task": "lookup",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6088ab8d6e34"
+  },
+  {
+    "model": "opus48",
+    "task": "lookup",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6acf024942e6"
+  },
+  {
+    "model": "astra",
+    "task": "lookup",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "7f6eee41d971"
+  },
+  {
+    "model": "opus56",
+    "task": "lookup",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "86ca9d39e6c8"
+  },
+  {
+    "model": "opus55",
+    "task": "lookup",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d3e952939d7f"
+  },
+  {
+    "model": "opus48",
+    "task": "cluster",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0f99b3d0c00d"
+  },
+  {
+    "model": "astra",
+    "task": "cluster",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "3394d8816ef9"
+  },
+  {
+    "model": "opus56",
+    "task": "cluster",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2745706a0de4"
+  },
+  {
+    "model": "opus55",
+    "task": "cluster",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6a39edcac2e4"
+  },
+  {
+    "model": "sol",
+    "task": "cluster",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "f8f27bdaf186"
+  },
+  {
+    "model": "astra",
+    "task": "billing",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "11e22c8b56d4"
+  },
+  {
+    "model": "opus56",
+    "task": "billing",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "20e8175ca1cc"
+  },
+  {
+    "model": "opus55",
+    "task": "billing",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "a2bbbb716497"
+  },
+  {
+    "model": "sol",
+    "task": "billing",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "c04702e486d3"
+  },
+  {
+    "model": "opus48",
+    "task": "billing",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "1d243c10e2b8"
+  },
+  {
+    "model": "opus56",
+    "task": "lab",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "59a86251cf59"
+  },
+  {
+    "model": "opus55",
+    "task": "lab",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d72b6cc6b90d"
+  },
+  {
+    "model": "sol",
+    "task": "lab",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "f788289cd9c7"
+  },
+  {
+    "model": "opus48",
+    "task": "lab",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "5b5ffc3dbea5"
+  },
+  {
+    "model": "astra",
+    "task": "lab",
+    "round": 2,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "1ded50b70169"
+  },
+  {
+    "model": "opus55",
+    "task": "journal",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "bfa8d4a8aa3b"
+  },
+  {
+    "model": "sol",
+    "task": "journal",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "1e9027241974"
+  },
+  {
+    "model": "opus48",
+    "task": "journal",
+    "round": 3,
+    "effort": "high",
+    "practice": 1,
+    "receipt": "5faa9d47de4e"
+  },
+  {
+    "model": "astra",
+    "task": "journal",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "e3e35edc0f45"
+  },
+  {
+    "model": "opus56",
+    "task": "journal",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2aaf302b5b0f"
+  },
+  {
+    "model": "sol",
+    "task": "cache",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8789265db731"
+  },
+  {
+    "model": "opus48",
+    "task": "cache",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "dcc852fbc46d"
+  },
+  {
+    "model": "astra",
+    "task": "cache",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "dffbddd51a07"
+  },
+  {
+    "model": "opus56",
+    "task": "cache",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "1ad281acd29d"
+  },
+  {
+    "model": "opus55",
+    "task": "cache",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "23b52387584e"
+  },
+  {
+    "model": "opus48",
+    "task": "pages",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "cd1a876c7814"
+  },
+  {
+    "model": "astra",
+    "task": "pages",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d1dc683896b6"
+  },
+  {
+    "model": "opus56",
+    "task": "pages",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "7059e4bd02e2"
+  },
+  {
+    "model": "opus55",
+    "task": "pages",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "a43de9de45bb"
+  },
+  {
+    "model": "sol",
+    "task": "pages",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8db6980ad87a"
+  },
+  {
+    "model": "astra",
+    "task": "lookup",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ecc407515b56"
+  },
+  {
+    "model": "opus56",
+    "task": "lookup",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "dc791602e43f"
+  },
+  {
+    "model": "opus55",
+    "task": "lookup",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "a11d8b4781ed"
+  },
+  {
+    "model": "sol",
+    "task": "lookup",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "9b620ded3095"
+  },
+  {
+    "model": "opus48",
+    "task": "lookup",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "34c4b5dd0a8b"
+  },
+  {
+    "model": "opus56",
+    "task": "billing",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d8767f8d87f5"
+  },
+  {
+    "model": "opus55",
+    "task": "billing",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "11610da0b5f5"
+  },
+  {
+    "model": "sol",
+    "task": "billing",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "44f6cae6fec6"
+  },
+  {
+    "model": "opus48",
+    "task": "billing",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "5065b17d5a3b"
+  },
+  {
+    "model": "astra",
+    "task": "billing",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "f9494c4f8e5b"
+  },
+  {
+    "model": "opus55",
+    "task": "cluster",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ae6108144e78"
+  },
+  {
+    "model": "sol",
+    "task": "cluster",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "a2fc5bffdf4d"
+  },
+  {
+    "model": "opus48",
+    "task": "cluster",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0824576649d4"
+  },
+  {
+    "model": "astra",
+    "task": "cluster",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "71760a9e82f8"
+  },
+  {
+    "model": "opus56",
+    "task": "cluster",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0fb21ecbbf2f"
+  },
+  {
+    "model": "sol",
+    "task": "lab",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ac2bbfe90be6"
+  },
+  {
+    "model": "opus48",
+    "task": "lab",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "63b9a89e0020"
+  },
+  {
+    "model": "astra",
+    "task": "lab",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "659eba166531"
+  },
+  {
+    "model": "opus56",
+    "task": "lab",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "51fa7853ae34"
+  },
+  {
+    "model": "opus55",
+    "task": "lab",
+    "round": 3,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "41b98102bbe7"
+  },
+  {
+    "model": "opus48",
+    "task": "billing",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d438b0b21dd8"
+  },
+  {
+    "model": "astra",
+    "task": "billing",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0fe1e7c569c0"
+  },
+  {
+    "model": "opus56",
+    "task": "billing",
+    "round": 4,
+    "effort": "high",
+    "practice": 1,
+    "receipt": "c879e8477e26"
+  },
+  {
+    "model": "opus55",
+    "task": "billing",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "f993aa781338"
+  },
+  {
+    "model": "sol",
+    "task": "billing",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "39c750a0b4fb"
+  },
+  {
+    "model": "astra",
+    "task": "cluster",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8d5f7a831e58"
+  },
+  {
+    "model": "opus56",
+    "task": "cluster",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2f1c0d4ae5e3"
+  },
+  {
+    "model": "opus55",
+    "task": "cluster",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "71c97e5185e5"
+  },
+  {
+    "model": "sol",
+    "task": "cluster",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "9803046dccd6"
+  },
+  {
+    "model": "opus48",
+    "task": "cluster",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "cc5fc59bd0b1"
+  },
+  {
+    "model": "opus56",
+    "task": "journal",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "986a6db568a5"
+  },
+  {
+    "model": "opus55",
+    "task": "journal",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "eb76cd4436e9"
+  },
+  {
+    "model": "sol",
+    "task": "journal",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b16182b37c43"
+  },
+  {
+    "model": "opus48",
+    "task": "journal",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "915784942d82"
+  },
+  {
+    "model": "astra",
+    "task": "journal",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "c568377c2343"
+  },
+  {
+    "model": "opus55",
+    "task": "lab",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "86c156c4167b"
+  },
+  {
+    "model": "sol",
+    "task": "lab",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "e345f26dd1fc"
+  },
+  {
+    "model": "opus48",
+    "task": "lab",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0dbc8ac0fbc8"
+  },
+  {
+    "model": "astra",
+    "task": "lab",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "fc9c74bb925b"
+  },
+  {
+    "model": "opus56",
+    "task": "lab",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "3623df26c355"
+  },
+  {
+    "model": "sol",
+    "task": "lookup",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b89aee033c3c"
+  },
+  {
+    "model": "opus48",
+    "task": "lookup",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "4e030481df4c"
+  },
+  {
+    "model": "astra",
+    "task": "lookup",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "5a14efb7fb84"
+  },
+  {
+    "model": "opus56",
+    "task": "lookup",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "38617012a2d1"
+  },
+  {
+    "model": "opus55",
+    "task": "lookup",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "0595d7eb732b"
+  },
+  {
+    "model": "opus48",
+    "task": "cache",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6b0227b684f6"
+  },
+  {
+    "model": "astra",
+    "task": "cache",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "92e86f89b22a"
+  },
+  {
+    "model": "opus56",
+    "task": "cache",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6f4901778cca"
+  },
+  {
+    "model": "opus55",
+    "task": "cache",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8f3c443d27d7"
+  },
+  {
+    "model": "sol",
+    "task": "cache",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "fbe70cf2619a"
+  },
+  {
+    "model": "astra",
+    "task": "pages",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "5c4b5831383a"
+  },
+  {
+    "model": "opus56",
+    "task": "pages",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2e2d7d423b6a"
+  },
+  {
+    "model": "opus55",
+    "task": "pages",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "9657c9bff74b"
+  },
+  {
+    "model": "sol",
+    "task": "pages",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "4c31558cdc30"
+  },
+  {
+    "model": "opus48",
+    "task": "pages",
+    "round": 4,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "726166833297"
+  },
+  {
+    "model": "opus56",
+    "task": "pages",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "efe3599fc74a"
+  },
+  {
+    "model": "opus55",
+    "task": "pages",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "2345045bf1e4"
+  },
+  {
+    "model": "sol",
+    "task": "pages",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "48a9f55ed4bc"
+  },
+  {
+    "model": "opus48",
+    "task": "pages",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "6daa19238f6e"
+  },
+  {
+    "model": "astra",
+    "task": "pages",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "b6edee2e43ba"
+  },
+  {
+    "model": "opus55",
+    "task": "cache",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "9d3ee4a7381b"
+  },
+  {
+    "model": "sol",
+    "task": "cache",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "384655ca3404"
+  },
+  {
+    "model": "opus48",
+    "task": "cache",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ea202b227d8a"
+  },
+  {
+    "model": "astra",
+    "task": "cache",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "c4d9eb44aaed"
+  },
+  {
+    "model": "opus56",
+    "task": "cache",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "63ee0310c45c"
+  },
+  {
+    "model": "sol",
+    "task": "lookup",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "37f683b3b27f"
+  },
+  {
+    "model": "opus48",
+    "task": "lookup",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "cec059c3af71"
+  },
+  {
+    "model": "astra",
+    "task": "lookup",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "4aac9be4eba0"
+  },
+  {
+    "model": "opus56",
+    "task": "lookup",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "32810bfd9842"
+  },
+  {
+    "model": "opus55",
+    "task": "lookup",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "a0d9f415cf4f"
+  },
+  {
+    "model": "opus48",
+    "task": "lab",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "ace5c44cb635"
+  },
+  {
+    "model": "astra",
+    "task": "lab",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8437d0d71b48"
+  },
+  {
+    "model": "opus56",
+    "task": "lab",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "cac7b4e1042d"
+  },
+  {
+    "model": "opus55",
+    "task": "lab",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "4ee80e7c310f"
+  },
+  {
+    "model": "sol",
+    "task": "lab",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "d31af28969d1"
+  },
+  {
+    "model": "astra",
+    "task": "cluster",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "3a8b66b633c1"
+  },
+  {
+    "model": "opus56",
+    "task": "cluster",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "1835269f6223"
+  },
+  {
+    "model": "opus55",
+    "task": "cluster",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "eaa6300bab10"
+  },
+  {
+    "model": "sol",
+    "task": "cluster",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "8ac82254479f"
+  },
+  {
+    "model": "opus48",
+    "task": "cluster",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "9a0afb44b9b4"
+  },
+  {
+    "model": "opus56",
+    "task": "billing",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "bc1faf19a2f1"
+  },
+  {
+    "model": "opus55",
+    "task": "billing",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "5f87799ca267"
+  },
+  {
+    "model": "sol",
+    "task": "billing",
+    "round": 5,
+    "effort": "high",
+    "practice": 1,
+    "receipt": "ea491daf1554"
+  },
+  {
+    "model": "opus48",
+    "task": "billing",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "78e48d549975"
+  },
+  {
+    "model": "astra",
+    "task": "billing",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "607c680f6613"
+  },
+  {
+    "model": "opus55",
+    "task": "journal",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "13ab0aa9b5a1"
+  },
+  {
+    "model": "sol",
+    "task": "journal",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "c0aa0460a480"
+  },
+  {
+    "model": "opus48",
+    "task": "journal",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "22f1f74e67f6"
+  },
+  {
+    "model": "astra",
+    "task": "journal",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "9289d3440e4a"
+  },
+  {
+    "model": "opus56",
+    "task": "journal",
+    "round": 5,
+    "effort": "high",
+    "practice": 2,
+    "receipt": "7711634fa6f9"
+  }
+]

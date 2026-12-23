@@ -2,7 +2,7 @@
 
 **How much can a coding model improve a program that already works?**
 
-[FieldBench 6](engineering/six/README.md) tests seven engineering tasks, from database repairs to distributed ledgers and cache management. Authors have two practice checks and no writing deadline. The judge scores each program on correctness, decision quality and resource use. See the [calibration results](results/six/README.md) and [blind review](results/six/comparison.md).
+[FieldBench 6](engineering/six/README.md) tests seven engineering tasks, from database repairs to distributed ledgers and cache management. Authors have two practice checks and no writing deadline. The judge scores each program on correctness, decision quality and resource use. See the [five-model results](results/six/hosted/README.md), [calibration results](results/six/README.md) and [blind review](results/six/comparison.md).
 
 ## Original benchmark
 
