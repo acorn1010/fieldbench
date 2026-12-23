@@ -2,7 +2,9 @@
 
 The report export currently uses skip and limit. Staff want to continue after a row even if it has been deleted between requests. Support both clients below and keep offset clients working. Reports often need only a few rows from a large result.
 
-- For cursors add `.after(tupleOrNull)` between `.sort(sort)` and `.limit(limit)`. Support both `find(rows, criteria)` and `new Query(criteria).find(rows)` from query/index.js. Readers can use hasNext, next and all on one cursor. Return each row once.
+Export `find`, `Query`, `aggregate` and `Aggregator` from `index.js`. All clients use those exports.
+
+- For cursors add `.after(tupleOrNull)` between `.sort(sort)` and `.limit(limit)`. Support both `find(rows, criteria)` and `new Query(criteria).find(rows)`. Readers can use hasNext, next and all on one cursor. Return each row once.
 - For pipelines support `[{$match: criteria}, {$page: {sort, after, limit}}]` without caller registration. Both aggregate and the Aggregator class must work.
 - Existing cursors still use `.sort(sort).skip(offset).limit(limit).all()`. Apply the offset after filtering and sorting. Ignore after on this path. Ignore offset on the new paths.
 

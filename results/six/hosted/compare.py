@@ -29,20 +29,20 @@ def check_sessions(data):
 
 
 def replace_pages(official, pages):
-    """Check that the alternate results cover the same pagination programs and case grid."""
+    """Check that the corrected results cover the same pagination programs and case grid."""
     verify(pages)
     for field in ("protocol", "commitment", "seal", "models", "depth", "rounds"):
         if pages[field] != official[field]:
             raise ValueError(f"Different original study {field}")
     if pages["tasks"] != ["pages"]:
         raise ValueError("Expected only the pagination rerun")
-    alternate = iter(pages["results"])
+    corrected = iter(pages["results"])
     results = []
     for original in official["results"]:
         if original["task"] != "pages":
             results.append(original)
             continue
-        other = next(alternate)
+        other = next(corrected)
         for key in ("model", "round", "split", "source"):
             if original[key] != other[key]:
                 raise ValueError(f"Pagination mismatch in {key}")
@@ -96,7 +96,7 @@ def summarize(data, label):
                         print("  mean cost per complete case", f"{fmean(r['cost'] for r in finished):.2f}")
                 print("  scores by round", *(f"{r['score']:.3f}" for r in runs))
         selections = [data["tasks"]]
-        if label == "Official":
+        if label == "Original":
             selections.append([t for t in data["tasks"] if t != "pages"])
         for tasks in selections:
             low, high = gap_interval(data, split, tasks)
@@ -108,5 +108,5 @@ def summarize(data, label):
 if __name__ == "__main__":
     original = read("measurements.json")
     check_sessions(original)
-    summarize(original, "Official")
-    summarize(replace_pages(original, read("pagination.json")), "Public exports")
+    summarize(original, "Original")
+    summarize(replace_pages(original, read("pagination.json")), "Corrected")

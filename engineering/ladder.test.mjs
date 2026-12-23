@@ -30,6 +30,32 @@ for (const task of ["lookup", "pages", "billing", "journal"]) {
   })
 }
 
+test("pagination calls all four clients through index.js alone", async () => {
+  const files = {
+    "index.js": `
+      function cursor(name) {
+        return {
+          sort() { return this },
+          after() { return this },
+          limit() { return this },
+          hasNext() { return true },
+          next() { return name },
+          all() { return [] },
+        }
+      }
+      exports.find = () => cursor("find")
+      exports.Query = class { find() { return cursor("Query") } }
+      exports.aggregate = () => ["aggregate"]
+      exports.Aggregator = class { run() { return ["Aggregator"] } }
+    `,
+  }
+  const calls = ["cursor", "pipeline", "cursor", "pipeline"].map(channel => ({ channel }))
+  const expected = [["find"], ["Aggregator"], ["Query"], ["aggregate"]]
+  const trace = { family: "shifting", size: 1, steps: [{ input: { rows: [], calls }, expected }] }
+  const result = await evaluate("pages", files, [trace])
+  assert.equal(result.correct, 1, JSON.stringify(result.rows))
+})
+
 test("the study lock binds the task version", async () => {
   const { plan, validate } = await import("./study.mjs")
   const study = plan(["one"], 1, "ladder")

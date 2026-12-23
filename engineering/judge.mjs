@@ -134,11 +134,11 @@ function boot(sources, task) {
           if (channel === "pipeline") {
             const stages = [{ $match: criteria }, { $page: { sort, after, limit } }]
             return i === 1
-              ? new (load("aggregator").Aggregator)(stages).run(rows)
+              ? new (api.Aggregator)(stages).run(rows)
               : api.aggregate(rows, stages)
           }
           const cursor = (
-            i === 2 ? new (load("query").Query)(criteria).find(rows) : api.find(rows, criteria)
+            i === 2 ? new (api.Query)(criteria).find(rows) : api.find(rows, criteria)
           ).sort(sort)
           if (channel === "legacy") {
             return cursor.skip(offset).limit(limit).all()

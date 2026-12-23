@@ -2,6 +2,8 @@
 
 Support old offset clients and new clients that resume after a row that might have disappeared. Each batch has multiple calls against the same rows. The filter, sort, limit and boundary can change on every call. Do not mutate the original collection.
 
+Export `find`, `Query`, `aggregate` and `Aggregator` from `index.js`. All clients use those exports.
+
 - Legacy clients use `.sort(sort).skip(offset).limit(limit).all()`. Skip after filtering and sorting. Ignore the boundary.
 - Cursor clients call `.sort(sort).after(tupleOrNull).limit(limit)`. Support both `find(rows, criteria)` and `new Query(criteria).find(rows)`. Calls to hasNext, next and all on a cursor must return each result once.
 - Pipeline clients use `[{$match: criteria}, {$page: {sort, after, limit}}]` with aggregate and the Aggregator class. No manual operator registration.
